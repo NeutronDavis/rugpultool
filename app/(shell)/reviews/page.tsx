@@ -23,10 +23,8 @@ export const dynamic = "force-dynamic";
 
 const PLAN_LABEL: Record<string, string> = {
   FREE: "Free",
-  TESTER: "Tester",
-  BASIC: "Basic",
-  ADVANCED: "Advanced",
-  PREMIUM: "Premium",
+  TWO_MONTH: "2-Month",
+  LIFETIME: "Lifetime",
 };
 
 type ReviewRow = {

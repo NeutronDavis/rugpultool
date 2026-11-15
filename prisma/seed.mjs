@@ -2,7 +2,7 @@
  * Seed script for the rugpulltool database.
  *
  * Covers every table in schema.prisma:
- *   - users                (FREE / TESTER / BASIC / ADVANCED / PREMIUM)
+ *   - users                (FREE / TWO_MONTH / LIFETIME)
  *   - accounts             (one Google-linked example)
  *   - sessions             (one active NextAuth session)
  *   - verification_tokens  (one example email-verification token)
@@ -12,12 +12,10 @@
  * Idempotent: safe to run repeatedly (`npm run db:seed`).
  *
  * Demo passwords (all hashed with bcrypt, cost 12):
- *   demo@rugpulltool.dev     / Demo1234!
- *   free@rugpulltool.dev     / Free1234!
- *   tester@rugpulltool.dev   / Tester1234!
- *   basic@rugpulltool.dev    / Basic1234!
- *   advanced@rugpulltool.dev / Advanced1234!
- *   premium@rugpulltool.dev  / Premium1234!
+ *   demo@rugpulltool.dev      / Demo1234!      (LIFETIME)
+ *   free@rugpulltool.dev      / Free1234!      (FREE)
+ *   twomonth@rugpulltool.dev  / Twomonth1234!  (TWO_MONTH)
+ *   lifetime@rugpulltool.dev  / Lifetime1234!  (LIFETIME)
  */
 
 import { PrismaClient } from "@prisma/client";
@@ -37,8 +35,8 @@ async function main() {
       email: "demo@rugpulltool.dev",
       name: "Demo User",
       passwordHash: password,
-      plan: "ADVANCED",
-      planExpiresAt: null, // paid tiers = lifetime unless set
+      plan: "LIFETIME",
+      planExpiresAt: null, // lifetime
     },
     {
       email: "free@rugpulltool.dev",
@@ -48,31 +46,17 @@ async function main() {
       planExpiresAt: null,
     },
     {
-      email: "tester@rugpulltool.dev",
-      name: "Week Tester",
-      passwordHash: await hash("Tester1234!", 12),
-      plan: "TESTER",
-      planExpiresAt: new Date(now + 7 * DAY),
+      email: "twomonth@rugpulltool.dev",
+      name: "Two-Month Holder",
+      passwordHash: await hash("Twomonth1234!", 12),
+      plan: "TWO_MONTH",
+      planExpiresAt: new Date(now + 60 * DAY),
     },
     {
-      email: "basic@rugpulltool.dev",
-      name: "Basic Holder",
-      passwordHash: await hash("Basic1234!", 12),
-      plan: "BASIC",
-      planExpiresAt: null,
-    },
-    {
-      email: "advanced@rugpulltool.dev",
-      name: "Advanced Holder",
-      passwordHash: await hash("Advanced1234!", 12),
-      plan: "ADVANCED",
-      planExpiresAt: null,
-    },
-    {
-      email: "premium@rugpulltool.dev",
-      name: "Premium Holder",
-      passwordHash: await hash("Premium1234!", 12),
-      plan: "PREMIUM",
+      email: "lifetime@rugpulltool.dev",
+      name: "Lifetime Holder",
+      passwordHash: await hash("Lifetime1234!", 12),
+      plan: "LIFETIME",
       planExpiresAt: null,
     },
     {
@@ -152,8 +136,9 @@ async function main() {
     where: { reference: paymentReference },
     create: {
       userId: demoUser.id,
-      plan: "BASIC",
-      amountLamports: BigInt(4_900_000_000), // 4.9 SOL
+      plan: "LIFETIME",
+      // Illustrative only: ~$2,000 at $150/SOL. Live checkouts use the real rate.
+      amountLamports: BigInt(13_333_000_000),
       reference: paymentReference,
       status: "CONFIRMED",
       signature: "seed-signature-basic-demo",
@@ -169,7 +154,7 @@ async function main() {
       id: "seed-review-1",
       authorName: "Marcus T.",
       handle: "@marcusonchain",
-      plan: "ADVANCED",
+      plan: "LIFETIME",
       rating: 5,
       title: "Caught a bad launch before I aped",
       body: "The radar flagged a token with an active mint authority minutes after it launched. I skipped it and watched it get drained the same day. The free radar alone is worth checking every morning.",
@@ -180,7 +165,7 @@ async function main() {
       id: "seed-review-2",
       authorName: "Lena K.",
       handle: "@lenabuilds",
-      plan: "PREMIUM",
+      plan: "LIFETIME",
       rating: 5,
       title: "The cleanest launch flow I have used",
       body: "Image upload, metadata, dev buy and the pre-flight review are all in one place. I signed once and the token was live. No juggling five tabs or copying mint addresses around.",
@@ -191,10 +176,10 @@ async function main() {
       id: "seed-review-3",
       authorName: "Priya S.",
       handle: "@priyafinds",
-      plan: "TESTER",
+      plan: "TWO_MONTH",
       rating: 5,
-      title: "Used the free radar for a week first",
-      body: "I tested the radar for a week before paying for the Tester plan. It was obvious what I was getting, and the 7-day access was enough for my first launch. Extended it afterwards.",
+      title: "Started on the free radar",
+      body: "I used the free radar for a while before paying for the 2-Month plan. It was obvious what I was getting, and the 60 days gave me room for more than one launch. Renewed afterwards.",
       featured: true,
       createdAt: new Date(now - 8 * DAY),
     },
@@ -202,7 +187,7 @@ async function main() {
       id: "seed-review-4",
       authorName: "Deon R.",
       handle: "@deon_sol",
-      plan: "PREMIUM",
+      plan: "LIFETIME",
       rating: 5,
       title: "Checkout was instant",
       body: "Paid with Solana Pay from Phantom and the plan unlocked before I switched tabs. No email confirmation loop, no waiting for an admin. Exactly how it should work.",
@@ -213,7 +198,7 @@ async function main() {
       id: "seed-review-5",
       authorName: "Kenji M.",
       handle: "@kenji_xyz",
-      plan: "ADVANCED",
+      plan: "LIFETIME",
       rating: 4,
       title: "Accurate flags, would like more filters",
       body: "The risk flags have been reliable for me. I would like a few more filters on the radar table, but the token detail page gives me everything I need before a trade.",
@@ -224,7 +209,7 @@ async function main() {
       id: "seed-review-6",
       authorName: "Amara O.",
       handle: "@amaraonchain",
-      plan: "BASIC",
+      plan: "LIFETIME",
       rating: 5,
       title: "No surprises before signing",
       body: "The pre-flight panel showing the exact dev buy is a small thing that matters a lot. I knew what I was signing before the wallet popped up. Positions page is just as clear.",
@@ -235,7 +220,7 @@ async function main() {
       id: "seed-review-7",
       authorName: "Tomas V.",
       handle: "@tomasv",
-      plan: "PREMIUM",
+      plan: "LIFETIME",
       rating: 4,
       title: "Fast and documented",
       body: "Set up an account, connected Solflare and launched in one sitting. The user guide answered the two questions I had about fees. Support replied the same day.",
@@ -246,10 +231,10 @@ async function main() {
       id: "seed-review-8",
       authorName: "Nia B.",
       handle: "@niabuilds",
-      plan: "TESTER",
+      plan: "TWO_MONTH",
       rating: 4,
-      title: "Good trial length",
-      body: "Seven days was enough to launch and test the positions page. I would have liked a reminder before expiry, but the plan did exactly what it said on the pricing page.",
+      title: "Good term length",
+      body: "Two months was enough to launch, test the positions page and run a second campaign. I would have liked a reminder before expiry, but the plan did exactly what it said on the pricing page.",
       featured: false,
       createdAt: new Date(now - 27 * DAY),
     },

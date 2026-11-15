@@ -251,7 +251,7 @@ export function CheckoutClient({
               <h1 className="text-xl font-semibold tracking-tight">Payment confirmed</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-base-content/55">
                 {activatedPlan ?? planName} is now active
-                {activatedPlan === "TESTER" ? " for the next 7 days" : " for life"}. Launch Studio
+                {activatedPlan === "TWO_MONTH" ? " for the next 60 days" : " for life"}. Launch Studio
                 and position controls are unlocked.
               </p>
               {message && (
@@ -278,7 +278,7 @@ export function CheckoutClient({
           {planName} package
         </h1>
         <p className="text-sm text-base-content/55">
-          {plan === "TESTER" ? "7 days of full access." : "One payment, lifetime access."} Pay in SOL
+          {plan === "TWO_MONTH" ? "60 days of full access." : "One payment, lifetime access."} Pay in SOL
           from any Solana wallet.
         </p>
       </div>

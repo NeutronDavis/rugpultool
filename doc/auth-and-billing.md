@@ -97,12 +97,10 @@ want an auditable history, switch to `prisma migrate dev` and commit the
 
 | Email | Password | Plan | Expiry |
 | --- | --- | --- | --- |
-| `demo@rugpulltool.dev` | `Demo1234!` | ADVANCED | lifetime |
+| `demo@rugpulltool.dev` | `Demo1234!` | LIFETIME | lifetime |
 | `free@rugpulltool.dev` | `Free1234!` | FREE | — |
-| `tester@rugpulltool.dev` | `Tester1234!` | TESTER | +7 days |
-| `basic@rugpulltool.dev` | `Basic1234!` | BASIC | lifetime |
-| `advanced@rugpulltool.dev` | `Advanced1234!` | ADVANCED | lifetime |
-| `premium@rugpulltool.dev` | `Premium1234!` | PREMIUM | lifetime |
+| `twomonth@rugpulltool.dev` | `Twomonth1234!` | TWO_MONTH | +60 days |
+| `lifetime@rugpulltool.dev` | `Lifetime1234!` | LIFETIME | lifetime |
 | `google.user@rugpulltool.dev` | *(Google only)* | FREE | — |
 
 It also inserts one `accounts` row (Google), one `sessions` row, and one
@@ -116,7 +114,7 @@ It also inserts one `accounts` row (Google), one `sessions` row, and one
 
 ### What already exists
 
-- `Plan` enum: `FREE`, `TESTER`, `BASIC`, `ADVANCED`, `PREMIUM`.
+- `Plan` enum: `FREE`, `TWO_MONTH`, `LIFETIME`.
 - `User.plan` + `User.planExpiresAt` (null = lifetime).
 - JWT session carries `plan` and computed `entitled`.
 - Server gates: `/launch` page, `/api/launch`, `/portfolio`.
@@ -132,10 +130,15 @@ This avoids card processors, chargebacks, and fiat conversion.
 
 The full flow is live:
 
-1. User picks a plan on `/#pricing` → `/login?plan=basic`.
-2. After sign-in, `AuthForm` redirects to `/checkout?plan=basic`.
-3. The checkout page calls `POST /api/billing/checkout`, which creates a
-   `payments` row and returns a Solana Pay URL + QR code.
+1. The landing pricing cards (`/#pricing`) open a
+   `mailto:support@rugpulltool.dev` apply link. Paid access is activated
+   manually after the application.
+2. The Solana Pay path remains available for manual/operator use:
+   `/login?plan=two_month` (or `?plan=lifetime`) redirects to
+   `/checkout?plan=two_month` after sign-in.
+3. The checkout page calls `POST /api/billing/checkout`, which converts the
+   plan's USD anchor to SOL at the live rate, creates a `payments` row and
+   returns a Solana Pay URL + QR code.
 4. The user pays by:
    - scanning the QR with Phantom/Solflare, or
    - clicking **Pay with connected wallet** (the browser builds the transfer).
@@ -176,7 +179,7 @@ in env vars. The server only needs the address to verify transfers.
 - A transaction signature can only be claimed once (`signature` is unique).
 - Amount and recipient come from the database intent, never from the client.
 - A live higher tier is never silently downgraded by buying a lower one.
-- `TESTER` purchases extend the existing expiry by 7 days.
+- `TWO_MONTH` purchases extend the existing expiry by 60 days.
 - Payment intents expire after 20 minutes.
 
 **Phase 2 — automatic renewal**
@@ -200,10 +203,8 @@ flow as a parallel option.
 | Tier | Price | Access | Best for |
 | --- | --- | --- | --- |
 | FREE | 0 | Risk radar, read-only dashboard | Acquisition |
-| TESTER | 2.8 SOL | 7 days, all launch features | Trial |
-| BASIC | 4.9 SOL | Lifetime launch + position controls | One-off launches |
-| ADVANCED | 7.7 SOL | Lifetime + promotion tools | Repeat launchers |
-| PREMIUM | 9.8 SOL | Lifetime + full marketing | Serious projects |
+| TWO_MONTH | $350 in SOL | 60 days of launch + position controls | One-off launches |
+| LIFETIME | $2,000 in SOL | Lifetime launch + position controls | Repeat launchers |
 
 Keep **FREE read-only** so the radar remains a funnel. Gate only value actions
 (launching, position management, promotion) — which is already how the app works.

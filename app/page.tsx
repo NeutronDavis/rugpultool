@@ -12,6 +12,7 @@ import {
   Compatibility,
   ClosingCta,
 } from "@/components/landing/Sections";
+import { LaunchDesk } from "@/components/landing/LaunchDesk";
 
 export const metadata = {
   title: "rugpulltool — launch a coin with no liquidity to pull",
@@ -181,6 +182,7 @@ export default function LandingPage() {
       {/* <StackSection /> */}
       {/* <HowItWorks /> */}
       <Pricing />
+      <LaunchDesk />
       <Faq />
       {/* <Compatibility /> */}
       <ClosingCta />

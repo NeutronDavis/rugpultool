@@ -9,10 +9,8 @@ datasource db {
 
 enum Plan {
   FREE
-  TESTER
-  BASIC
-  ADVANCED
-  PREMIUM
+  TWO_MONTH
+  LIFETIME
 }
 
 enum PaymentStatus {
@@ -30,7 +28,7 @@ model User {
   // Null for OAuth-only accounts.
   passwordHash  String?   @db.VarChar(255)
   plan          Plan      @default(FREE)
-  // Null on paid tiers = lifetime access. Set for Tester (one week).
+  // Null on paid tiers = lifetime access. Set for the 60-day plan.
   planExpiresAt DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt

@@ -135,7 +135,7 @@ npm run db:seed     # insert demo users (all plans) + example rows
 npm run db:studio   # browse the database
 ```
 
-Demo login: `demo@rugpulltool.dev` / `Demo1234!` (ADVANCED, lifetime).
+Demo login: `demo@rugpulltool.dev` / `Demo1234!` (LIFETIME, lifetime).
 
 Google OAuth needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; the button is
 hidden until both are set. Redirect URI:

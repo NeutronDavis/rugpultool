@@ -1,9 +1,101 @@
-- I have things to know in the application
+- I have things to add in the application
 
 -First
-At the landing page , the hero section
-"Mint a Solana memecoin on a bonding curve where the SOL reserve is owned by the program — not by an LP token. There is nothing for a creator to withdraw. You sign once, the coin goes live, and the contract is honest by construction.
+i want to include a section in the landing page with the provided content
 
-"
+- Features:
+    - [ ] 24/7 help / support including simulator for potential launch results 
+    - [ ] Smart liquidity control and management for bundling any exact percentage or amount you need distributed to any amount of wallets
+    - [ ] Wallet generator for creating multiple wallets that never show up on a bubble map
+    - [ ] Volume boosting and social media automated ads to ensure your coin trends on every platform 
+    - [ ] One tap consolidation and dump button to move supply to one wallet and dump with one transaction
+    - [ ] Wallet mixer to ensure your anonymity and security
 
-What do you mean by "There is nothing for a creator to withdraw. You sign once, the coin goes live, and the contract is honest by construction."
+- How it works:
+    - [ ] Launch token
+    - [ ] Distribute supply to multiple wallets
+    - [ ] Boost coin to get buyers
+    - [ ] Consolidate supply to one wallet and dump
+
+
+- Payment
+    The payment is only 2 monthly and lifetime 
+    2 monthly: 350$
+    lifetime: 2000$
+    Use solana and bnb as the curency worth of those price Note the amount of the token will be updated due to market price related to the fix price specified
+
+Collaborate with other traders
+Join your liquidity with other traders to deploy a token and split the profits amongst each other equally(add invite friend option)
+
+AUTOMATED MEMECOIN LAUNCH AND CONTROL TOOL
+
+RugPull Tool for Solana, BNB and Robinhood chain.
+Every tech needed to launch memecoins, take profits and secure crypto assets without hassle all in one platform
+
+(“Start Launching” button only and remove that ⚡️)
+
+Recently launched segment with profile of users who launched them 
+Get the coins from this exact link: https://dexscreener.com/?rankBy=trendingScoreH6&order=desc&chainIds=robinhood,solana,bsc&maxMarketCap=4000&minAge=0.3333333333333333&maxAge=1.1666666666666667&min24HTxns=50&min1HTxns=30&min24HVol=10000&profile=0
+
+- Note:the Features section on the landing page should carry this specific information
+Features:
+- [ ] 24/7 help / support including simulator for potential launch results 
+- [ ] Smart liquidity control and management for bundling any exact percentage or amount you need distributed to any amount of wallets
+- [ ] Wallet generator for creating multiple wallets that never show up on a bubble map
+- [ ] Volume boosting and social media automated ads to ensure your coin trends on every platform 
+- [ ] One tap consolidation and dump button to move supply to one wallet and dump with one transaction
+- [ ] Wallet mixer to ensure your anonymity and security
+
+###
+### 1. 24/7 Support & Launch Simulation
+Round-the-clock assistance with built-in simulation tools to help predict potential launch outcomes and prepare for a successful launch.
+
+### 2. Smart Liquidity Management
+Take full control of liquidity distribution by allocating exact percentages or amounts across multiple wallets with ease.
+
+### 3. Multi-Wallet Generator
+Generate and manage multiple wallets for flexible token distribution and wallet management, with privacy-focused controls.
+
+### 4. Volume & Marketing Automation
+Automate promotional campaigns and social media advertising to increase visibility, drive engagement, and help your coin gain traction across platforms.
+
+### 5. One-Click Consolidation & Execution
+Consolidate token holdings into a single wallet and execute transactions through one streamlined action.
+
+### 6. Wallet Privacy & Security
+Advanced wallet-mixing capabilities designed to enhance transaction privacy and protect wallet activity.
+
+
+
+
+
+
+
+
+
+
+
+###
+
+
+
+
+
+
+
+How it works:
+- [ ] Launch token
+- [ ] Distribute supply to multiple wallets
+- [ ] Boost coin to get buyers
+- [ ] Consolidate supply to one wallet and dump
+
+The payment is only 2…monthly and lifetime 
+350$
+2000$
+Then you go add their solana and bnb price too way go dey update
+
+Collaborate with other traders
+Join your liquidity with other traders to deploy a token and split the profits amongst each other equally(add invite friend option)
+
+
+- i want you to go throuh thea application and to undestand it and give me 

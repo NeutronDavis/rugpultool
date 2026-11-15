@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { Logo } from "@/components/brand/Logo";
-import { normalizePaidPlan } from "@/lib/plans";
+import { normalizePaidPlan, planDisplayName } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Sign in — rugpulltool",
@@ -33,7 +33,7 @@ export default async function LoginPage({
         <Logo />
         <p className="mt-3 max-w-sm text-center text-[13px] leading-relaxed text-base-content/45">
           {plan
-            ? `Sign in to continue to checkout for the ${plan.toLowerCase()} package.`
+            ? `Sign in to continue with the ${planDisplayName(plan)} plan.`
             : "Sign in to launch tokens and manage positions. The risk radar stays open to everyone."}
         </p>
       </div>

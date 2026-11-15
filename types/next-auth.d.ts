@@ -1,6 +1,6 @@
 import type { DefaultSession } from "next-auth";
 
-export type PlanTier = "FREE" | "TESTER" | "BASIC" | "ADVANCED" | "PREMIUM";
+export type PlanTier = "FREE" | "TWO_MONTH" | "LIFETIME";
 
 declare module "next-auth" {
   interface Session {

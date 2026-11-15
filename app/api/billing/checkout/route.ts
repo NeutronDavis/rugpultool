@@ -13,7 +13,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/billing/checkout  { plan: "TESTER" | "BASIC" | "ADVANCED" | "PREMIUM" }
+ * POST /api/billing/checkout  { plan: "TWO_MONTH" | "LIFETIME" }
  * Creates (or reuses) a pending Solana Pay intent for the signed-in user.
  */
 export async function POST(req: Request) {

@@ -18,12 +18,13 @@ import QRCode from "qrcode";
 import { PaymentStatus, Plan, type Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
+import { RatesUnavailableError, getSolUsd, usdToSol } from "@/lib/rates";
 import {
   PLAN_RANK,
-  TESTER_DURATION_DAYS,
+  TWO_MONTH_DURATION_DAYS,
   isLivePlan,
   planDisplayName,
-  planPriceSol,
+  planUsd,
   type PaidPlan,
 } from "@/lib/plans";
 
@@ -67,8 +68,16 @@ export function getConnection(): Connection {
   return cachedConnection;
 }
 
-export function amountLamportsFor(plan: PaidPlan): bigint {
-  return BigInt(Math.round(planPriceSol(plan) * LAMPORTS_PER_SOL));
+/** Converts the plan's USD anchor into lamports at the live SOL rate. */
+export async function amountLamportsFor(plan: PaidPlan): Promise<bigint> {
+  const sol = usdToSol(planUsd(plan), await getSolUsd());
+  return BigInt(Math.round(sol * LAMPORTS_PER_SOL));
+}
+
+/** Stable decimal string for a lamport amount (up to 4 dp, no trailing zeros). */
+function formatSolAmount(lamports: bigint): string {
+  const value = Number(lamports) / LAMPORTS_PER_SOL;
+  return value.toFixed(4).replace(/\.?0+$/, "") || "0";
 }
 
 export function createReference(): string {
@@ -125,19 +134,31 @@ export async function createCheckout(userId: string, plan: PaidPlan): Promise<Ch
     orderBy: { createdAt: "desc" },
   });
 
-  const payment =
-    existing ??
-    (await prisma.payment.create({
+  let payment = existing;
+  if (!payment) {
+    let amountLamports: bigint;
+    try {
+      amountLamports = await amountLamportsFor(plan);
+    } catch (err) {
+      if (err instanceof RatesUnavailableError) {
+        throw new PaymentError(err.message, 503);
+      }
+      throw err;
+    }
+
+    payment = await prisma.payment.create({
       data: {
         userId,
         plan: Plan[plan],
-        amountLamports: amountLamportsFor(plan),
+        amountLamports,
         reference: createReference(),
         expiresAt: new Date(now.getTime() + PAYMENT_TTL_MS),
       },
-    }));
+    });
+  }
 
-  const amountSol = planPriceSol(plan);
+  // Reuse the stored lamports so a refreshed intent keeps its locked quote.
+  const amountSol = Number(formatSolAmount(payment.amountLamports));
   const solanaPayUrl = buildSolanaPayUrl({
     recipient,
     amountSol,
@@ -153,7 +174,7 @@ export async function createCheckout(userId: string, plan: PaidPlan): Promise<Ch
   return {
     id: payment.id,
     plan,
-    amountSol: String(amountSol),
+    amountSol: formatSolAmount(payment.amountLamports),
     amountLamports: payment.amountLamports.toString(),
     reference: payment.reference,
     recipient,
@@ -376,12 +397,12 @@ export async function applyPlanChange(
   }
 
   let planExpiresAt: Date | null = null;
-  if (purchasedPlan === "TESTER") {
+  if (purchasedPlan === "TWO_MONTH") {
     const base =
-      currentLive && user.plan === Plan.TESTER && user.planExpiresAt
+      currentLive && user.plan === Plan.TWO_MONTH && user.planExpiresAt
         ? user.planExpiresAt
         : now;
-    planExpiresAt = new Date(base.getTime() + TESTER_DURATION_DAYS * DAY_MS);
+    planExpiresAt = new Date(base.getTime() + TWO_MONTH_DURATION_DAYS * DAY_MS);
   }
 
   const updated = await tx.user.update({
