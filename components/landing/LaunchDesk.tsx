@@ -19,17 +19,17 @@ const FEATURES: {
   {
     icon: Headphones,
     title: "24/7 Support & Launch Simulation",
-    body: "Round-the-clock assistance with built-in simulation tools to help predict potential launch outcomes and prepare for a successful launch.",
+    body: "24/7 help / support including simulator for potential launch results ",
   },
   {
     icon: Wallet,
     title: "Multi-Wallet Generator",
-    body: "Generate and manage multiple wallets for flexible token distribution and wallet management, with privacy-focused controls.",
+    body: "Wallet generator for creating multiple wallets that never show up on a bubble map",
   },
   {
     icon: LineChart,
     title: "Volume & Marketing Automation",
-    body: "Automate promotional campaigns and social media advertising to increase visibility, drive engagement, and help your coin gain traction across platforms.",
+    body: "Volume boosting and social media automated ads to ensure your coin trends on every platform",
   },
   {
     icon: Megaphone,
