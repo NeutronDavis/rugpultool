@@ -36,6 +36,7 @@ export const authOptions: NextAuthOptions = {
         try {
           const user = await prisma.user.findUnique({ where: { email } });
           if (!user?.passwordHash) return null;
+          if (user.disabled) return null;
 
           const valid = await compare(password, user.passwordHash);
           if (!valid) return null;
@@ -57,10 +58,17 @@ export const authOptions: NextAuthOptions = {
     async signIn({ user, account }) {
       // OAuth users are persisted here because we run JWT sessions with no adapter.
       if (account?.provider === "google" && user.email) {
+        const email = user.email.toLowerCase();
+        const existing = await prisma.user.findUnique({
+          where: { email },
+          select: { disabled: true },
+        });
+        if (existing?.disabled) return false;
+
         await prisma.user.upsert({
-          where: { email: user.email.toLowerCase() },
+          where: { email },
           create: {
-            email: user.email.toLowerCase(),
+            email,
             name: user.name,
             image: user.image,
           },
@@ -80,12 +88,23 @@ export const authOptions: NextAuthOptions = {
       try {
         const dbUser = await prisma.user.findUnique({
           where: { email },
-          select: { id: true, plan: true, planExpiresAt: true },
+          select: {
+            id: true,
+            plan: true,
+            planExpiresAt: true,
+            role: true,
+            disabled: true,
+          },
         });
         if (dbUser) {
-          token.uid = dbUser.id;
-          token.plan = dbUser.plan;
-          token.planExpiresAt = dbUser.planExpiresAt?.getTime() ?? null;
+          token.role = dbUser.role;
+          token.disabled = dbUser.disabled;
+          // Disabled accounts fail closed: no id means API routes reject them.
+          token.uid = dbUser.disabled ? undefined : dbUser.id;
+          token.plan = dbUser.disabled ? "FREE" : dbUser.plan;
+          token.planExpiresAt = dbUser.disabled
+            ? null
+            : dbUser.planExpiresAt?.getTime() ?? null;
         }
       } catch {
         // Leave the token untouched if the database is unavailable.
@@ -96,9 +115,16 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       if (session.user) {
         const plan = token.plan ?? "FREE";
+        const disabled = token.disabled ?? false;
+        const role = token.role ?? "USER";
+
         session.user.id = token.uid ?? "";
         session.user.plan = plan;
+        session.user.role = role;
+        session.user.isAdmin = !disabled && role === "ADMIN";
+        session.user.disabled = disabled;
         session.user.entitled =
+          !disabled &&
           plan !== "FREE" &&
           (token.planExpiresAt == null || token.planExpiresAt > Date.now());
       }

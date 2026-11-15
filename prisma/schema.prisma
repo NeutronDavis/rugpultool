@@ -13,6 +13,19 @@ enum Plan {
   LIFETIME
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
+enum AdminAction {
+  PLAN_CHANGED
+  PASSWORD_RESET
+  ACCOUNT_DISABLED
+  ACCOUNT_ENABLED
+  ACCOUNT_DELETED
+}
+
 enum PaymentStatus {
   PENDING
   CONFIRMED
@@ -20,29 +33,39 @@ enum PaymentStatus {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?   @db.VarChar(80)
-  email         String    @unique @db.VarChar(191)
-  emailVerified DateTime?
-  image         String?   @db.VarChar(512)
+  id             String    @id @default(cuid())
+  name           String?   @db.VarChar(80)
+  email          String    @unique @db.VarChar(191)
+  emailVerified  DateTime?
+  image          String?   @db.VarChar(512)
   // Null for OAuth-only accounts.
-  passwordHash  String?   @db.VarChar(255)
-  plan          Plan      @default(FREE)
+  passwordHash   String?   @db.VarChar(255)
+  plan           Plan      @default(FREE)
   // Null on paid tiers = lifetime access. Set for the 60-day plan.
-  planExpiresAt DateTime?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  planExpiresAt  DateTime?
+  role           Role      @default(USER)
+  disabled       Boolean   @default(false)
+  disabledAt     DateTime?
+  disabledReason String?   @db.VarChar(255)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   accounts Account[]
   sessions Session[]
   payments Payment[]
   reviews  Review[]
 
+  adminAudits       AdminAudit[] @relation("AdminAuditActor")
+  adminAuditsTarget AdminAudit[] @relation("AdminAuditTarget")
+
   @@index([plan])
+  @@index([role])
+  @@index([disabled])
+  @@index([createdAt])
   @@map("users")
 }
 
-/*
+/**
  * Standard NextAuth models. The app currently runs on JWT sessions, so these
  * stay empty — they exist so switching to `strategy: "database"` later is a
  * one-line change rather than a migration.
@@ -90,7 +113,7 @@ model VerificationToken {
   @@map("verification_tokens")
 }
 
-/*
+/**
  * Solana Pay checkout. A Payment row is the intent: it pins the plan, amount,
  * treasury recipient and a one-time reference key. The reference is embedded
  * in the Solana Pay transfer so the server can find the matching transaction.
@@ -117,7 +140,7 @@ model Payment {
   @@map("payments")
 }
 
-/*
+/**
  * Public testimonials. Reviews are curated for now — submission is closed while
  * the moderation flow is rebuilt, so there is no create endpoint yet.
  * userId is optional so seeded/imported reviews don't need an account.
@@ -139,4 +162,31 @@ model Review {
 
   @@index([published, featured, createdAt])
   @@map("reviews")
+}
+
+/**
+ * Append-only record of admin actions. Email snapshots are stored so history
+ * survives a user deletion (the relations are set null).
+ */
+model AdminAudit {
+  id            String      @id @default(cuid())
+  adminId       String?
+  adminEmail    String      @db.VarChar(191)
+  targetUserId  String?
+  targetEmail   String      @db.VarChar(191)
+  action        AdminAction
+  fromPlan      Plan?
+  toPlan        Plan?
+  fromExpiresAt DateTime?
+  toExpiresAt   DateTime?
+  note          String?     @db.VarChar(255)
+  createdAt     DateTime    @default(now())
+
+  admin  User? @relation("AdminAuditActor", fields: [adminId], references: [id], onDelete: SetNull)
+  target User? @relation("AdminAuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([targetUserId])
+  @@index([adminId])
+  @@map("admin_audit")
 }

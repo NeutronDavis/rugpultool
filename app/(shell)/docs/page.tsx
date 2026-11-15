@@ -344,8 +344,8 @@ export default function DocsPage() {
             <SubTitle>Deleting your account</SubTitle>
             <p className="text-sm text-base-content/60">
               There is no self-serve delete button yet. Email{" "}
-              <a href="mailto:support@rugpulltool.dev" className="link link-primary">
-                support@rugpulltool.dev
+              <a href="mailto:support@rugpulltool" className="link link-primary">
+                support@rugpulltool
               </a>{" "}
               from the address on the account and we will remove it. See the{" "}
               <Link href="/terms#privacy" className="link link-primary">Privacy Policy</Link>.
@@ -505,8 +505,8 @@ export default function DocsPage() {
           >
             <p className="text-sm text-base-content/60">
               For account, billing or launch issues, email{" "}
-              <a href="mailto:support@rugpulltool.dev" className="link link-primary">
-                support@rugpulltool.dev
+              <a href="mailto:support@rugpulltool" className="link link-primary">
+                support@rugpulltool
               </a>{" "}
               with your account email and, for payments, the transaction signature. Never send a
               seed phrase or private key.

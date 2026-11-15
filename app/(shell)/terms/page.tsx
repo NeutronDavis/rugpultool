@@ -408,8 +408,8 @@ export default function TermsPage() {
               Depending on where you live, you may have the right to access, correct, delete, restrict
               or object to processing of your personal data, or to receive a portable copy. To make a
               request, email{" "}
-              <a href="mailto:support@rugpulltool.dev" className="link link-primary">
-                support@rugpulltool.dev
+              <a href="mailto:support@rugpulltool" className="link link-primary">
+                support@rugpulltool
               </a>{" "}
               from the address on your account. We may need to verify your identity. You may also
               complain to your local data-protection authority.
@@ -447,8 +447,8 @@ export default function TermsPage() {
             </h2>
             <p>
               Questions about these terms or your data? Email{" "}
-              <a href="mailto:support@rugpulltool.dev" className="link link-primary">
-                support@rugpulltool.dev
+              <a href="mailto:support@rugpulltool" className="link link-primary">
+                support@rugpulltool
               </a>
               . For payment issues, include the transaction signature. Never send a seed phrase or
               private key.

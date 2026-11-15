@@ -164,7 +164,7 @@ export function LaunchDesk() {
                 <CheckRow>Public contribution and allocation record</CheckRow>
               </ul>
               <a
-                href="mailto:support@rugpulltool.dev?subject=Co-launch%20room"
+                href="mailto:support@rugpulltool?subject=Co-launch%20room"
                 className="btn btn-outline btn-sm mt-2 w-fit"
               >
                 Start a co-launch

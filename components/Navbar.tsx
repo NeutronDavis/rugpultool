@@ -20,6 +20,9 @@ export function Navbar() {
       ? [
           { href: "/launch", label: "Launch" },
           { href: "/portfolio", label: "Positions" },
+          ...(session?.user?.isAdmin
+            ? [{ href: "/admin", label: "Admin" }]
+            : []),
         ]
       : []),
     { href: "/#pricing", label: "Pricing" },
@@ -124,6 +127,11 @@ export function Navbar() {
                         </span>
                       </span>
                     </li>
+                    {session?.user?.isAdmin ? (
+                      <li>
+                        <Link href="/admin">Admin</Link>
+                      </li>
+                    ) : null}
                     <li>
                       <Link href="/portfolio">Positions</Link>
                     </li>

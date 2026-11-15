@@ -12,10 +12,10 @@
  * Idempotent: safe to run repeatedly (`npm run db:seed`).
  *
  * Demo passwords (all hashed with bcrypt, cost 12):
- *   demo@rugpulltool.dev      / Demo1234!      (LIFETIME)
- *   free@rugpulltool.dev      / Free1234!      (FREE)
- *   twomonth@rugpulltool.dev  / Twomonth1234!  (TWO_MONTH)
- *   lifetime@rugpulltool.dev  / Lifetime1234!  (LIFETIME)
+ *   demo@rugpulltool      / Demo1234!      (LIFETIME)
+ *   free@rugpulltool      / Free1234!      (FREE)
+ *   twomonth@rugpulltool  / Twomonth1234!  (TWO_MONTH)
+ *   lifetime@rugpulltool  / Lifetime1234!  (LIFETIME)
  */
 
 import { PrismaClient } from "@prisma/client";
@@ -32,28 +32,28 @@ async function main() {
 
   const users = [
     {
-      email: "demo@rugpulltool.dev",
+      email: "demo@rugpulltool",
       name: "Demo User",
       passwordHash: password,
       plan: "LIFETIME",
       planExpiresAt: null, // lifetime
     },
     {
-      email: "free@rugpulltool.dev",
+      email: "free@rugpulltool",
       name: "Free Tier",
       passwordHash: await hash("Free1234!", 12),
       plan: "FREE",
       planExpiresAt: null,
     },
     {
-      email: "twomonth@rugpulltool.dev",
+      email: "twomonth@rugpulltool",
       name: "Two-Month Holder",
       passwordHash: await hash("Twomonth1234!", 12),
       plan: "TWO_MONTH",
       planExpiresAt: new Date(now + 60 * DAY),
     },
     {
-      email: "lifetime@rugpulltool.dev",
+      email: "lifetime@rugpulltool",
       name: "Lifetime Holder",
       passwordHash: await hash("Lifetime1234!", 12),
       plan: "LIFETIME",
@@ -61,12 +61,20 @@ async function main() {
     },
     {
       // Google-only account: no passwordHash.
-      email: "google.user@rugpulltool.dev",
+      email: "google.user@rugpulltool",
       name: "Google User",
       image: "https://lh3.googleusercontent.com/a/default-user=s96-c",
       passwordHash: null,
       plan: "FREE",
       planExpiresAt: null,
+    },
+    {
+      email: "admin@rugpulltool",
+      name: "Admin",
+      passwordHash: await hash("Admin1234!", 12),
+      plan: "LIFETIME",
+      planExpiresAt: null,
+      role: "ADMIN",
     },
   ];
 
@@ -79,15 +87,19 @@ async function main() {
         image: user.image ?? null,
         plan: user.plan,
         planExpiresAt: user.planExpiresAt,
+        role: user.role,
+        disabled: false,
+        disabledAt: null,
+        disabledReason: null,
       },
     });
   }
 
   const googleUser = await prisma.user.findUniqueOrThrow({
-    where: { email: "google.user@rugpulltool.dev" },
+    where: { email: "google.user@rugpulltool" },
   });
   const demoUser = await prisma.user.findUniqueOrThrow({
-    where: { email: "demo@rugpulltool.dev" },
+    where: { email: "demo@rugpulltool" },
   });
 
   // One linked Google account (shows how OAuth rows look).
@@ -123,7 +135,7 @@ async function main() {
   });
 
   // One verification token example.
-  const identifier = "verify@rugpulltool.dev";
+  const identifier = "verify@rugpulltool";
   const token = `seed-verify-${randomUUID()}`;
   await prisma.verificationToken.deleteMany({ where: { identifier } });
   await prisma.verificationToken.create({

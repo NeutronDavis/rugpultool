@@ -128,7 +128,7 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
 9. **Update `prisma/seed.mjs`.**
    - *Details*:
      - Header comment → `(FREE / TWO_MONTH / LIFETIME)`.
-     - Users: `demo@…` → `LIFETIME`; `free@…` → `FREE`; replace `tester/basic/advanced/premium` with `twomonth@rugpulltool.dev` (`TWO_MONTH`, `new Date(now + 60 * DAY)`) and `lifetime@rugpulltool.dev` (`LIFETIME`, `null`). Keep `google.user@…` as `FREE`. Update passwords accordingly.
+     - Users: `demo@…` → `LIFETIME`; `free@…` → `FREE`; replace `tester/basic/advanced/premium` with `twomonth@rugpulltool` (`TWO_MONTH`, `new Date(now + 60 * DAY)`) and `lifetime@rugpulltool` (`LIFETIME`, `null`). Keep `google.user@…` as `FREE`. Update passwords accordingly.
      - Historical `payments` row: `plan: "LIFETIME"`; keep an illustrative lamport amount (e.g. `13_333_000_000n` for ~$2,000 at $150/SOL) and comment that seed amounts are illustrative, not live.
      - Reviews: map `ADVANCED/PREMIUM/BASIC` → `LIFETIME`; `TESTER` → `TWO_MONTH`. Rewrite the two seed review bodies that mention "Tester plan"/"7 days" so they reference the 2-Month plan instead.
    - *Dependencies*: Depends on Step 8.
@@ -211,7 +211,7 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
    - Confirm both card CTAs link to `/checkout?plan=two_month` and `/checkout?plan=lifetime`; signed-out clicks redirect to `/login?plan=…`.
    - Scroll to the Launch Desk: the feature grid, "How it works" and "Collaborate" cards remain; the "Launch desk pricing" block is gone.
    - Sign in as the seeded `LIFETIME` user: `/launch` and `/portfolio` are unlocked. Sign in as `FREE`: both show the Paywall with exactly two plan rows, each linking to `/checkout?plan=…`.
-   - Sign in as `twomonth@rugpulltool.dev`: `entitled` is true until the 60-day expiry.
+   - Sign in as `twomonth@rugpulltool`: `entitled` is true until the 60-day expiry.
    - Direct-navigate to `/checkout?plan=two_month` and `?plan=lifetime`: both render without an enum/type error and quote a live SOL amount.
    - `/reviews`: plan badges render "2-Month" / "Lifetime".
 
