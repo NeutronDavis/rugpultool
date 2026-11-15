@@ -32,11 +32,9 @@ export function Paywall({
 
           <div className="grid w-full gap-2 sm:grid-cols-2">
             {PLAN_PRICES.map((plan) => (
-              <a
+              <Link
                 key={plan.code}
-                href={`mailto:support@rugpulltool.dev?subject=${encodeURIComponent(
-                  `${plan.name} plan`
-                )}`}
+                href={`/checkout?plan=${plan.code.toLowerCase()}`}
                 className="flex items-center justify-between gap-3 rounded-lg border border-base-300 px-3 py-2 text-left transition-colors hover:border-primary/50 hover:bg-base-300/40"
               >
                 <span className="flex flex-col">
@@ -50,7 +48,7 @@ export function Paywall({
                     ${plan.usd.toLocaleString("en-US")}
                   </span>
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
 

@@ -89,9 +89,9 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
        - Name, badge (Lifetime → "Best value"), `plan.blurb`.
        - `<LiveSolPrice usd={plan.usd} />` as the price, with the plan term label ("60 days" / "Lifetime").
        - Feature list using the existing `Check`/`X` row pattern.
-       - CTA: `<a href={`mailto:support@rugpulltool.dev?subject=${encodeURIComponent(plan.name + " plan")}`}>` styled `btn btn-primary` for Lifetime and `btn btn-outline` for 2-Month. Do **not** use `/login` or `/checkout`.
+       - CTA: `<Link href={`/checkout?plan=${plan.code.toLowerCase()}`}>` styled `btn btn-primary` for Lifetime and `btn btn-outline` for 2-Month. Signed-out visitors are redirected to `/login?plan=…` and returned to checkout after sign-in.
      - Delete the Boost addon card entirely.
-     - Footer note: "Prices are quoted in SOL from the live rate and locked for 20 minutes when you apply. Network and venue fees are separate."
+     - Footer note: "Prices are quoted in SOL from the live rate and locked for 20 minutes at checkout. You'll sign in before paying. Network fees are separate."
    - *Dependencies*: Depends on Steps 1 and 4.
 
 6. **Trim `components/landing/LaunchDesk.tsx`.**
@@ -152,7 +152,7 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
       - `app/api/billing/checkout/route.ts`: update the JSDoc example to `{ plan: "TWO_MONTH" | "LIFETIME" }`; logic unchanged.
       - `app/(shell)/checkout/page.tsx`: remove the `TESTER` renewal special case; keep renewal allowed for a live `TWO_MONTH` buyer (`!(plan === "TWO_MONTH" && currentPlan === "TWO_MONTH")`). Update the comment.
       - `components/billing/CheckoutClient.tsx`: replace `TESTER` checks with `TWO_MONTH`; copy becomes "60 days of full access." and "for the next 60 days" vs "for life"; update the `activatedPlan` comparison.
-      - `components/billing/Paywall.tsx`: `PLAN_PRICES` now returns two rows with `usd`; render `$350` / `$2,000` as the price and change each row's link from `/checkout?plan=…` to a `mailto:support@rugpulltool.dev?subject=…` apply link. Keep the "View packages" button pointing at `/#pricing`.
+      - `components/billing/Paywall.tsx`: `PLAN_PRICES` now returns two rows with `usd`; render `$350` / `$2,000` as the price and link each row to `/checkout?plan=…`. Keep the "View packages" button pointing at `/#pricing`.
     - *Dependencies*: Depends on Steps 1 and 11.
 
 13. **Update remaining plan references.**
@@ -208,9 +208,9 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
    - Load `/`: the "Start with a launch plan" section shows **exactly two** cards — "2-Month" and "Lifetime" — with live SOL amounts (`≈ 2.xx SOL` / `≈ 13.xx SOL` at ~$150/SOL), no Tester row, no Basic/Advanced/Premium, no Boost addon.
    - Wait 60+ seconds: the SOL numbers refresh from `/api/rates`.
    - Stop the network or force `/api/rates` to fail: both cards degrade to the USD fallback without layout breakage.
-   - Confirm both card CTAs open a `mailto:support@rugpulltool.dev` draft with the plan name in the subject.
+   - Confirm both card CTAs link to `/checkout?plan=two_month` and `/checkout?plan=lifetime`; signed-out clicks redirect to `/login?plan=…`.
    - Scroll to the Launch Desk: the feature grid, "How it works" and "Collaborate" cards remain; the "Launch desk pricing" block is gone.
-   - Sign in as the seeded `LIFETIME` user: `/launch` and `/portfolio` are unlocked. Sign in as `FREE`: both show the Paywall with exactly two plan rows and mailto links.
+   - Sign in as the seeded `LIFETIME` user: `/launch` and `/portfolio` are unlocked. Sign in as `FREE`: both show the Paywall with exactly two plan rows, each linking to `/checkout?plan=…`.
    - Sign in as `twomonth@rugpulltool.dev`: `entitled` is true until the 60-day expiry.
    - Direct-navigate to `/checkout?plan=two_month` and `?plan=lifetime`: both render without an enum/type error and quote a live SOL amount.
    - `/reviews`: plan badges render "2-Month" / "Lifetime".
@@ -220,17 +220,18 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
 - **2026-11-15**: "the Start with a launch plan section in the landing page should have just two payment plan 2 month and lifetime. The 2 month plan shpuld show the SOL proce of $350 and the lifetime plan shoul show the Sol price worth $2000"
 - **2026-11-15**: "2 month" = **a fixed 2-month term** (60 days).
 - **2026-11-15**: SOL display = **live conversion** (existing `/api/rates`, 60s refresh).
-- **2026-11-15**: Purchase flow = **display-only mailto "Apply"**; landing cards do **not** go to `/checkout`.
+- **2026-11-15**: Purchase flow originally set to **display-only mailto "Apply"** (superseded by the follow-up below).
 - **2026-11-15**: "make sure that the section in the client app that checks if the user has made a subscriptin should also be modified. Also maks all subscription setting and rule to follow and check subscriptin for just the 2 plan"
-- **2026-11-15**: Subscription backend = **collapse model to two plans** (`FREE` / `TWO_MONTH` / `LIFETIME`); buying stays mailto/manual.
+- **2026-11-15**: Subscription backend = **collapse model to two plans** (`FREE` / `TWO_MONTH` / `LIFETIME`); buying later switched to the Solana Pay checkout.
 - **2026-11-15**: "$350 total for 60 days" (not $350/month).
 - **2026-11-15**: "remove the Launch desk pricing section entirly from the landing page" = **only the pricing sub-block**; keep the rest of the Launch Desk.
+- **2026-11-15 (follow-up)**: "why is the button ... trying to send me to my email app instead of making the user to sign in so the user will pay using the sol pay gateway" → **switched the landing and Paywall CTAs to the sign-in → Solana Pay checkout flow** (`/checkout?plan=two_month` / `?plan=lifetime`). The `mailto` apply links were removed.
 
 ## Key Decisions & Trade-offs
 
 - **Live SOL, not fixed SOL**: prices track the market through `/api/rates`; the checkout intent locks the lamport amount for its 20-minute TTL. If CoinGecko is down, the landing degrades to the USD basis and checkout returns a clear 503 rather than guessing a rate.
 - **USD anchor retained as a caption**: the primary number is SOL (as requested), with the `$350` / `$2,000` basis shown muted so the plan value stays legible when SOL moves.
-- **Manual activation over checkout**: the landing and Paywall use `mailto:` apply links per the chosen option. `/checkout` and the Solana Pay engine are kept compiling and functional against the new enum, but are no longer the advertised path.
+- **Self-serve Solana Pay checkout (updated)**: the landing and Paywall CTAs link to `/checkout?plan=two_month` or `?plan=lifetime`. Unauthenticated visitors are redirected to `/login?plan=…`, then returned to checkout after sign-in. The `mailto:` apply links were removed.
 - **Enum collapse instead of relabelling**: matching `TESTER/BASIC/ADVANCED/PREMIUM` to two plans in the UI alone would leave the gate able to grant access to tiers that no longer exist. Collapsing the enum makes entitlement (`plan !== "FREE" && (planExpiresAt == null || planExpiresAt > now)`) correct by construction.
 - **`PLAN_RANK` order**: `LIFETIME` outranks `TWO_MONTH`, so the existing no-downgrade rule keeps a lifetime holder from being moved down by a 2-Month purchase.
 - **Migration is destructive-safe only with the two-step enum widen → remap → narrow sequence**; the `--force-reset` shortcut is dev-only.
@@ -250,3 +251,4 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
 - The dev server was restarted on port 3001 after the Prisma client regeneration.
 - **Vercel deploy fix (2026-11-15)**: the first deploy failed with `Type 'Plan' is not assignable to type 'PlanTier'` because Vercel reused a cached `@prisma/client` generated from the old five-value enum. `package.json` now runs `prisma generate` in both `postinstall` and before `next build`, so the client always matches `prisma/schema.prisma`.
 - `/api/rates` was additionally hardened after CoinGecko returned `429` during local testing: it keeps a 60s in-memory quote and serves the last known rate for a 30s backoff window instead of failing the pricing cards.
+- **Checkout CTA follow-up (2026-11-15)**: the landing cards and the Paywall now link to `/checkout?plan=two_month` / `?plan=lifetime` instead of opening a `mailto:`. Verified the rendered `#pricing` section contains both checkout links and no `mailto:`; an unauthenticated `/checkout?plan=two_month` returns `307 → /login?plan=two_month`; and an authenticated `POST /api/billing/checkout` for `TWO_MONTH` returned `amountSol=4.9178` plus a valid `solana:` URL and QR. The test payment intent was deleted afterwards.

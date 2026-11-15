@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Check } from "lucide-react";
 
 import { SolanaMark } from "@/components/brand/PartnerMarks";
@@ -6,7 +7,7 @@ import { PLANS } from "@/lib/plans";
 
 /**
  * "Start with a launch plan" — two paid plans, priced in live SOL.
- * Buying is handled through the mailto apply flow; there is no checkout link.
+ * Choosing a plan starts the sign-in → Solana Pay checkout flow.
  */
 export function Pricing() {
   return (
@@ -77,24 +78,22 @@ export function Pricing() {
                   ))}
                 </ul>
 
-                <a
-                  href={`mailto:support@rugpulltool.dev?subject=${encodeURIComponent(
-                    `${plan.name} plan`
-                  )}`}
+                <Link
+                  href={`/checkout?plan=${plan.code.toLowerCase()}`}
                   className={`btn btn-block mt-6 ${
                     plan.highlight ? "btn-primary" : "btn-outline"
                   }`}
                 >
-                  Apply for {plan.name}
-                </a>
+                  Get {plan.name}
+                </Link>
               </div>
             </div>
           ))}
         </div>
 
         <p className="mt-5 text-center text-[11px] text-base-content/30">
-          Prices are quoted in SOL from the live rate and locked for 20 minutes when you apply.
-          Network and venue fees are separate.
+          Prices are quoted in SOL from the live rate and locked for 20 minutes at checkout.
+          You&apos;ll sign in before paying. Network fees are separate.
         </p>
       </div>
     </section>

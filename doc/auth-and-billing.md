@@ -130,26 +130,24 @@ This avoids card processors, chargebacks, and fiat conversion.
 
 The full flow is live:
 
-1. The landing pricing cards (`/#pricing`) open a
-   `mailto:support@rugpulltool.dev` apply link. Paid access is activated
-   manually after the application.
-2. The Solana Pay path remains available for manual/operator use:
-   `/login?plan=two_month` (or `?plan=lifetime`) redirects to
-   `/checkout?plan=two_month` after sign-in.
-3. The checkout page calls `POST /api/billing/checkout`, which converts the
+1. The landing pricing cards (`/#pricing`) link to
+   `/checkout?plan=two_month` (or `?plan=lifetime`). Unauthenticated visitors
+   are redirected to `/login?plan=…` and returned to checkout after sign-in.
+   The `Paywall` links to checkout the same way.
+2. The checkout page calls `POST /api/billing/checkout`, which converts the
    plan's USD anchor to SOL at the live rate, creates a `payments` row and
    returns a Solana Pay URL + QR code.
-4. The user pays by:
+3. The user pays by:
    - scanning the QR with Phantom/Solflare, or
    - clicking **Pay with connected wallet** (the browser builds the transfer).
-5. `GET /api/billing/status?paymentId=…` polls the chain for a transfer that
+4. `GET /api/billing/status?paymentId=…` polls the chain for a transfer that
    includes the intent's one-time reference key. `POST /api/billing/verify`
    verifies a signature directly after an in-browser payment.
-6. Verification checks, server-side:
+5. Verification checks, server-side:
    - the transaction succeeded,
    - the reference key is present (binds it to this intent),
    - the treasury wallet's lamport delta ≥ the package price.
-7. The payment row is atomically claimed (`PENDING → CONFIRMED`) and
+6. The payment row is atomically claimed (`PENDING → CONFIRMED`) and
    `users.plan` / `users.planExpiresAt` are updated in the same transaction.
 
 **Key files**

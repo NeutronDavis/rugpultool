@@ -101,3 +101,4 @@ Join your liquidity with other traders to deploy a token and split the profits a
 - i want you to go throuh thea application and to undestand it and give me 
 
 
+- why is the button in the subscription plan at the landing page trying to send me to my email app instead of making the user to sign in so the user will pay using the sol pay gateway
