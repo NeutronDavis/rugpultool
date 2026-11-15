@@ -13,6 +13,7 @@ import {
   ClosingCta,
 } from "@/components/landing/Sections";
 import { LaunchDesk } from "@/components/landing/LaunchDesk";
+import { TraderResults } from "@/components/landing/TraderResults";
 
 export const metadata = {
   title: "rugpulltool — launch a coin with no liquidity to pull",
@@ -183,6 +184,7 @@ export default function LandingPage() {
       {/* <HowItWorks /> */}
       <Pricing />
       <LaunchDesk />
+      <TraderResults />
       <Faq />
       {/* <Compatibility /> */}
       <ClosingCta />
