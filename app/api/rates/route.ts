@@ -1,47 +1,26 @@
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";
+import { RatesUnavailableError, getRates } from "@/lib/rates";
 
-type Rates = {
-  sol: number;
-  bnb: number;
-  updatedAt: string;
-};
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 /**
- * Cached USD rates for the launch-desk pricing cards. The client refreshes
- * once a minute; the server cache keeps CoinGecko traffic low.
+ * Cached USD rates for the pricing cards and checkout. The client refreshes
+ * once a minute; lib/rates.ts keeps the upstream traffic well below
+ * CoinGecko's limit and serves the last quote during a 429.
  */
 export async function GET() {
   try {
-    const res = await fetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=solana,binancecoin&vs_currencies=usd",
-      {
-        headers: { accept: "application/json" },
-        next: { revalidate: 60 },
-      }
-    );
-
-    if (!res.ok) throw new Error(`CoinGecko responded ${res.status}`);
-
-    const data = (await res.json()) as {
-      solana?: { usd?: number };
-      binancecoin?: { usd?: number };
-    };
-
-    const sol = data.solana?.usd;
-    const bnb = data.binancecoin?.usd;
-    if (!sol || !bnb) throw new Error("CoinGecko response is missing a rate");
-
-    const payload: Rates = {
-      sol,
-      bnb,
+    const rates = await getRates();
+    return NextResponse.json({
+      ...rates,
       updatedAt: new Date().toISOString(),
-    };
-
-    return NextResponse.json(payload);
+    });
   } catch (err) {
-    console.error("[rates] failed:", (err as Error).message);
+    if (err instanceof RatesUnavailableError) {
+      console.error("[rates] failed:", err.message);
+    }
     return NextResponse.json({ error: "Rates unavailable." }, { status: 503 });
   }
 }

@@ -99,3 +99,5 @@ Join your liquidity with other traders to deploy a token and split the profits a
 
 
 - i want you to go throuh thea application and to undestand it and give me 
+
+

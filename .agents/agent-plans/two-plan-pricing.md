@@ -237,7 +237,7 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
 
 ## Execution Notes (2026-11-15)
 
-- All steps implemented. `app/api/rates/route.ts` was left unchanged (it was an optional step and already returns the `sol` field).
+- All steps implemented. `app/api/rates/route.ts` now serves the shared cached rates helper in `lib/rates.ts` (60s in-memory cache + 30s stale-on-error backoff) and is a dynamic route.
 - The DB migration was applied directly through the Prisma client because `prisma db execute` intermittently returned `P1001`; the connection itself worked. The live enum is now `enum('FREE','TWO_MONTH','LIFETIME')`.
 - Legacy mapping applied to `users`, `payments` and `reviews`: `TESTER → TWO_MONTH`, `BASIC/ADVANCED/PREMIUM → LIFETIME`. Existing non-seed accounts were preserved (one was a legacy `ADVANCED`/`PREMIUM` holder and is now `LIFETIME`).
 - Rollback snapshots were created before the remap: `_users_plan_backup`, `_payments_plan_backup`, `_reviews_plan_backup`. Drop them once the change is accepted:
@@ -248,3 +248,5 @@ Prices are displayed as the **live SOL equivalent** of the USD amount (CoinGecko
 - `npx tsc --noEmit` and `npm run build` both pass.
 - Landing verification via rendered HTML: the `#pricing` section contains exactly the two cards ("2-Month", "Lifetime"), `Launch desk pricing`/`Two ways to work with us` are absent, and `/api/rates` returned a live `sol` value. `/login?plan=two_month` and `/reviews` render the new plan labels; `/checkout?plan=two_month` redirects to sign-in as expected.
 - The dev server was restarted on port 3001 after the Prisma client regeneration.
+- **Vercel deploy fix (2026-11-15)**: the first deploy failed with `Type 'Plan' is not assignable to type 'PlanTier'` because Vercel reused a cached `@prisma/client` generated from the old five-value enum. `package.json` now runs `prisma generate` in both `postinstall` and before `next build`, so the client always matches `prisma/schema.prisma`.
+- `/api/rates` was additionally hardened after CoinGecko returned `429` during local testing: it keeps a 60s in-memory quote and serves the last known rate for a 30s backoff window instead of failing the pricing cards.
