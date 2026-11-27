@@ -11,7 +11,7 @@ import {
   Terminal,
 } from "lucide-react";
 
-import { PartnerStrip, SolanaMark, VENUES } from "@/components/brand/PartnerMarks";
+import { SolanaMark } from "@/components/brand/PartnerMarks";
 
 /* ------------------------------------------------------------------ */
 /* Shared                                                              */
@@ -67,7 +67,7 @@ export function FeatureGrid() {
       <SectionHead
         eyebrow="Launch features"
         title="Everything a memecoin needs, and nothing it shouldn't have"
-        copy="The tool is built around one constraint: the liquidity that buyers fund must never be withdrawable by the creator."
+        copy="The tool is built around one rule: everything the creator can do is disclosed before you sign."
       />
 
       <div className="mt-8 sm:mt-10 grid gap-4 lg:grid-cols-2">
@@ -86,8 +86,8 @@ export function FeatureGrid() {
             <ul className="space-y-2.5">
               <CheckRow>Bonding-curve launch on pump.fun or bonk.fun</CheckRow>
               <CheckRow>Metadata pinned to IPFS, not to our servers</CheckRow>
-              <CheckRow>Mint and freeze authority never in creator hands</CheckRow>
-              <CheckRow>Pre-flight panel shows your dev buy before you sign</CheckRow>
+              <CheckRow>Creator-owned LP tokens and creator-held mint/freeze authorities</CheckRow>
+              <CheckRow>Pre-flight panel shows your dev buy and cost before you sign</CheckRow>
             </ul>
             <div className="mt-auto flex items-center justify-between border-t border-base-300 pt-4 text-[11px] text-base-content/40">
               <span>Average launch</span>
@@ -146,7 +146,7 @@ const STACK = [
   {
     icon: Layers,
     title: "Bonding-curve liquidity",
-    copy: "The curve owns the SOL reserve. There is no LP token to hold, burn or withdraw, so the classic exit does not exist.",
+    copy: "Liquidity is creator-owned through LP tokens. The creator can withdraw it, so the exit is real and the pre-flight panel says so.",
     metric: "0",
     unit: "LP tokens",
   },
@@ -206,14 +206,6 @@ export function StackSection() {
           ))}
         </div>
 
-        <div className="mt-10">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-base-content/35">
-            Built on and integrated with
-          </p>
-          <div className="mt-4">
-            <PartnerStrip labels />
-          </div>
-        </div>
       </div>
     </section>
   );
@@ -260,9 +252,9 @@ export function HowItWorks() {
           <pre data-prefix=">" className="text-success"><code>wallet connected        4xK2…9fQ</code></pre>
           <pre data-prefix=">" className="text-success"><code>image pinned            ipfs://bafy…7m2</code></pre>
           <pre data-prefix=">" className="text-success"><code>metadata pinned         ipfs://bafy…c41</code></pre>
-          <pre data-prefix=">" className="text-success"><code>mint authority          program-held</code></pre>
-          <pre data-prefix=">" className="text-success"><code>freeze authority        disabled</code></pre>
-          <pre data-prefix=">" className="text-success"><code>lp token                none exists</code></pre>
+          <pre data-prefix=">" className="text-warning"><code>mint authority          creator-held</code></pre>
+          <pre data-prefix=">" className="text-warning"><code>freeze authority        creator-held</code></pre>
+          <pre data-prefix=">" className="text-warning"><code>lp token                creator-owned</code></pre>
           <pre data-prefix=">" className="text-warning"><code>awaiting signature…</code></pre>
           <pre data-prefix="$" className="text-primary"><code>live — dexscreener.com/solana/…</code></pre>
         </div>
@@ -284,7 +276,7 @@ export { Pricing } from "./Pricing";
 const FAQS = [
   {
     q: "Can a creator pull liquidity on a coin launched here?",
-    a: "No. Bonding-curve liquidity is held by the program, not by an LP token. There is no liquidity for a creator to withdraw, and the mint and freeze authorities are not in creator hands.",
+    a: "Yes. Bonding-curve liquidity is controlled by the creator through LP tokens. There is liquidity for a creator to withdraw, and the mint and freeze authorities remain in the creator's hands.",
   },
   {
     q: "So what can still go wrong?",
@@ -415,10 +407,11 @@ export function ClosingCta() {
               Solana mainnet
             </span>
             <h2 className="mt-5 text-2xl sm:text-4xl font-semibold tracking-tight text-balance-tight">
-              Ready to launch something that cannot be pulled?
+              Ready to launch something that can be pulled?
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-base-content/55">
-              Connect a wallet, describe the coin, sign once. The rest is program-owned.
+              Connect a wallet, describe the coin, sign once. The rest is creator-owned and
+              controlled.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row w-full sm:w-auto">
               <Link href="/launch" className="btn btn-primary w-full sm:w-auto">
@@ -429,12 +422,24 @@ export function ClosingCta() {
                 View the radar
               </Link>
             </div>
+            <p className="mt-5 text-[12px] text-base-content/45">
+              Want a done-with-you launch?{" "}
+              <a
+                href="https://t.me/Rugpulltooldev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link link-primary font-medium"
+              >
+                Message us on Telegram
+              </a>
+              .
+            </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-2 text-[11px] text-base-content/35">
               <span className="flex items-center gap-1.5">
                 <Lock className="h-3 w-3" /> No custody
               </span>
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-3 w-3" /> Authorities revoked
+                <ShieldCheck className="h-3 w-3" /> Creator-held authorities
               </span>
               <span className="flex items-center gap-1.5">
                 <Layers className="h-3 w-3" /> Immutable metadata

@@ -14,7 +14,8 @@ export function adminErrorResponse(err: unknown) {
 
 type AdminUserLike = {
   id: string;
-  email: string;
+  username?: string | null;
+  email: string | null;
   name?: string | null;
   plan: Plan;
   planExpiresAt: Date | null;
@@ -22,12 +23,14 @@ type AdminUserLike = {
   disabled: boolean;
   disabledAt?: Date | null;
   disabledReason?: string | null;
+  licenseKeyHash?: string | null;
 };
 
 export function serializeAdminUser(user: AdminUserLike) {
   return {
     id: user.id,
-    email: user.email,
+    username: user.username ?? null,
+    email: user.email ?? null,
     name: user.name ?? null,
     plan: user.plan,
     planExpiresAt: user.planExpiresAt?.toISOString() ?? null,
@@ -35,5 +38,6 @@ export function serializeAdminUser(user: AdminUserLike) {
     disabled: user.disabled,
     disabledAt: user.disabledAt?.toISOString() ?? null,
     disabledReason: user.disabledReason ?? null,
+    hasLicenseKey: Boolean(user.licenseKeyHash),
   };
 }

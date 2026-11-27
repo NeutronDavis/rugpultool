@@ -7,7 +7,7 @@ import { Paywall } from "@/components/billing/Paywall";
 import { authOptions } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Positions — SolRugWatch",
+  title: "Positions — rugpulltool",
   description: "Inspect and exit token positions held by your connected wallet.",
 };
 
@@ -15,7 +15,9 @@ export default async function PortfolioPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/login");
   if (!session.user.entitled) {
-    return <Paywall feature="Positions" email={session.user.email} />;
+    return (
+      <Paywall feature="Positions" email={session.user.email ?? session.user.username} />
+    );
   }
 
   return (

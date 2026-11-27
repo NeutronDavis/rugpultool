@@ -2,20 +2,22 @@
  * Seed script for the rugpulltool database.
  *
  * Covers every table in schema.prisma:
- *   - users                (FREE / TWO_MONTH / LIFETIME)
- *   - accounts             (one Google-linked example)
+ *   - users                (FREE / ONE_MONTH / ONE_YEAR)
+ *   - accounts             (one linked legacy account)
  *   - sessions             (one active NextAuth session)
- *   - verification_tokens  (one example email-verification token)
+ *   - verification_tokens  (one example verification token)
  *   - payments             (one historical confirmed Solana Pay payment)
  *   - reviews              (sample testimonials for the public reviews page)
+ *   - referral_requests    (sample access requests from the sign-up tab)
  *
  * Idempotent: safe to run repeatedly (`npm run db:seed`).
  *
- * Demo passwords (all hashed with bcrypt, cost 12):
- *   demo@rugpulltool      / Demo1234!      (LIFETIME)
- *   free@rugpulltool      / Free1234!      (FREE)
- *   twomonth@rugpulltool  / Twomonth1234!  (TWO_MONTH)
- *   lifetime@rugpulltool  / Lifetime1234!  (LIFETIME)
+ * Demo credentials (username / license key):
+ *   demo      / DEMO-LICENSE-KEY-2026       (ONE_YEAR)
+ *   free      / FREE-LICENSE-KEY-2026       (FREE)
+ *   onemonth  / MONTH-LICENSE-KEY-2026      (ONE_MONTH)
+ *   oneyear   / YEAR-LICENSE-KEY-2026       (ONE_YEAR)
+ *   admin     / ADMIN-LICENSE-KEY-2026      (ONE_YEAR, ADMIN role)
  */
 
 import { PrismaClient } from "@prisma/client";
@@ -27,82 +29,103 @@ const prisma = new PrismaClient();
 const DAY = 24 * 60 * 60 * 1000;
 
 async function main() {
-  const password = await hash("Demo1234!", 12);
   const now = Date.now();
 
   const users = [
     {
+      username: "demo",
       email: "demo@rugpulltool",
       name: "Demo User",
-      passwordHash: password,
-      plan: "LIFETIME",
-      planExpiresAt: null, // lifetime
+      licenseKey: "DEMO-LICENSE-KEY-2026",
+      plan: "ONE_YEAR",
+      planExpiresAt: new Date(now + 365 * DAY),
     },
     {
+      username: "free",
       email: "free@rugpulltool",
       name: "Free Tier",
-      passwordHash: await hash("Free1234!", 12),
+      licenseKey: "FREE-LICENSE-KEY-2026",
       plan: "FREE",
       planExpiresAt: null,
     },
     {
-      email: "twomonth@rugpulltool",
-      name: "Two-Month Holder",
-      passwordHash: await hash("Twomonth1234!", 12),
-      plan: "TWO_MONTH",
-      planExpiresAt: new Date(now + 60 * DAY),
+      username: "onemonth",
+      email: "onemonth@rugpulltool",
+      name: "One-Month Holder",
+      licenseKey: "MONTH-LICENSE-KEY-2026",
+      plan: "ONE_MONTH",
+      planExpiresAt: new Date(now + 30 * DAY),
     },
     {
-      email: "lifetime@rugpulltool",
-      name: "Lifetime Holder",
-      passwordHash: await hash("Lifetime1234!", 12),
-      plan: "LIFETIME",
-      planExpiresAt: null,
+      username: "oneyear",
+      email: "oneyear@rugpulltool",
+      name: "One-Year Holder",
+      licenseKey: "YEAR-LICENSE-KEY-2026",
+      plan: "ONE_YEAR",
+      planExpiresAt: new Date(now + 365 * DAY),
     },
     {
-      // Google-only account: no passwordHash.
+      // Legacy email-only account retained for admin compatibility.
+      username: "legacy",
       email: "google.user@rugpulltool",
-      name: "Google User",
+      name: "Legacy User",
       image: "https://lh3.googleusercontent.com/a/default-user=s96-c",
-      passwordHash: null,
+      licenseKey: "LEGACY-LICENSE-KEY-2026",
       plan: "FREE",
       planExpiresAt: null,
     },
     {
+      username: "admin",
       email: "admin@rugpulltool",
       name: "Admin",
-      passwordHash: await hash("Admin1234!", 12),
-      plan: "LIFETIME",
-      planExpiresAt: null,
+      licenseKey: "ADMIN-LICENSE-KEY-2026",
+      plan: "ONE_YEAR",
+      planExpiresAt: new Date(now + 365 * DAY),
       role: "ADMIN",
     },
   ];
 
   for (const user of users) {
-    await prisma.user.upsert({
-      where: { email: user.email },
-      create: user,
-      update: {
-        name: user.name,
-        image: user.image ?? null,
-        plan: user.plan,
-        planExpiresAt: user.planExpiresAt,
-        role: user.role,
-        disabled: false,
-        disabledAt: null,
-        disabledReason: null,
+    const licenseKeyHash = await hash(user.licenseKey, 12);
+
+    // Match by username or email so seeding an existing database (created
+    // before the username migration) updates rows instead of duplicating them.
+    const existing = await prisma.user.findFirst({
+      where: {
+        OR: [{ username: user.username }, { email: user.email }],
       },
+      select: { id: true },
     });
+
+    const data = {
+      username: user.username,
+      email: user.email,
+      name: user.name,
+      image: user.image ?? null,
+      licenseKeyHash,
+      plan: user.plan,
+      planExpiresAt: user.planExpiresAt,
+      role: user.role ?? "USER",
+      disabled: false,
+      disabledAt: null,
+      disabledReason: null,
+    };
+
+    if (existing) {
+      await prisma.user.update({ where: { id: existing.id }, data });
+    } else {
+      await prisma.user.create({ data });
+    }
   }
 
-  const googleUser = await prisma.user.findUniqueOrThrow({
-    where: { email: "google.user@rugpulltool" },
+  const legacyUser = await prisma.user.findUniqueOrThrow({
+    where: { username: "legacy" },
   });
   const demoUser = await prisma.user.findUniqueOrThrow({
-    where: { email: "demo@rugpulltool" },
+    where: { username: "demo" },
   });
 
-  // One linked Google account (shows how OAuth rows look).
+  // One linked legacy OAuth account (kept to show how old rows look).
   await prisma.account.upsert({
     where: {
       provider_providerAccountId: {
@@ -111,7 +134,7 @@ async function main() {
       },
     },
     create: {
-      userId: googleUser.id,
+      userId: legacyUser.id,
       type: "oauth",
       provider: "google",
       providerAccountId: "100000000000000000001",
@@ -119,7 +142,7 @@ async function main() {
       token_type: "Bearer",
       scope: "openid email profile",
     },
-    update: { userId: googleUser.id },
+    update: { userId: legacyUser.id },
   });
 
   // One active session row (useful if you switch to database sessions later).
@@ -143,17 +166,17 @@ async function main() {
   });
 
   // One historical confirmed payment (shows the Solana Pay intent shape).
-  const paymentReference = "seed-payment-basic-demo";
+  const paymentReference = "seed-payment-oneyear-demo";
   await prisma.payment.upsert({
     where: { reference: paymentReference },
     create: {
       userId: demoUser.id,
-      plan: "LIFETIME",
+      plan: "ONE_YEAR",
       // Illustrative only: ~$2,000 at $150/SOL. Live checkouts use the real rate.
       amountLamports: BigInt(13_333_000_000),
       reference: paymentReference,
       status: "CONFIRMED",
-      signature: "seed-signature-basic-demo",
+      signature: "seed-signature-oneyear-demo",
       confirmedAt: new Date(now - 30 * DAY),
       expiresAt: new Date(now - 30 * DAY + 20 * 60 * 1000),
     },
@@ -166,7 +189,7 @@ async function main() {
       id: "seed-review-1",
       authorName: "Marcus T.",
       handle: "@marcusonchain",
-      plan: "LIFETIME",
+      plan: "ONE_YEAR",
       rating: 5,
       title: "Caught a bad launch before I aped",
       body: "The radar flagged a token with an active mint authority minutes after it launched. I skipped it and watched it get drained the same day. The free radar alone is worth checking every morning.",
@@ -177,7 +200,7 @@ async function main() {
       id: "seed-review-2",
       authorName: "Lena K.",
       handle: "@lenabuilds",
-      plan: "LIFETIME",
+      plan: "ONE_YEAR",
       rating: 5,
       title: "The cleanest launch flow I have used",
       body: "Image upload, metadata, dev buy and the pre-flight review are all in one place. I signed once and the token was live. No juggling five tabs or copying mint addresses around.",
@@ -188,10 +211,10 @@ async function main() {
       id: "seed-review-3",
       authorName: "Priya S.",
       handle: "@priyafinds",
-      plan: "TWO_MONTH",
+      plan: "ONE_MONTH",
       rating: 5,
       title: "Started on the free radar",
-      body: "I used the free radar for a while before paying for the 2-Month plan. It was obvious what I was getting, and the 60 days gave me room for more than one launch. Renewed afterwards.",
+      body: "I used the free radar for a while before paying for the 1-Month plan. It was obvious what I was getting, and the 30 days gave me room for more than one launch. Renewed afterwards.",
       featured: true,
       createdAt: new Date(now - 8 * DAY),
     },
@@ -199,7 +222,7 @@ async function main() {
       id: "seed-review-4",
       authorName: "Deon R.",
       handle: "@deon_sol",
-      plan: "LIFETIME",
+      plan: "ONE_YEAR",
       rating: 5,
       title: "Checkout was instant",
       body: "Paid with Solana Pay from Phantom and the plan unlocked before I switched tabs. No email confirmation loop, no waiting for an admin. Exactly how it should work.",
@@ -210,7 +233,7 @@ async function main() {
       id: "seed-review-5",
       authorName: "Kenji M.",
       handle: "@kenji_xyz",
-      plan: "LIFETIME",
+      plan: "ONE_YEAR",
       rating: 4,
       title: "Accurate flags, would like more filters",
       body: "The risk flags have been reliable for me. I would like a few more filters on the radar table, but the token detail page gives me everything I need before a trade.",
@@ -221,7 +244,7 @@ async function main() {
       id: "seed-review-6",
       authorName: "Amara O.",
       handle: "@amaraonchain",
-      plan: "LIFETIME",
+      plan: "ONE_YEAR",
       rating: 5,
       title: "No surprises before signing",
       body: "The pre-flight panel showing the exact dev buy is a small thing that matters a lot. I knew what I was signing before the wallet popped up. Positions page is just as clear.",
@@ -232,10 +255,10 @@ async function main() {
       id: "seed-review-7",
       authorName: "Tomas V.",
       handle: "@tomasv",
-      plan: "LIFETIME",
+      plan: "ONE_YEAR",
       rating: 4,
       title: "Fast and documented",
-      body: "Set up an account, connected Solflare and launched in one sitting. The user guide answered the two questions I had about fees. Support replied the same day.",
+      body: "Set up an account, connected Solflare and launched in one sitting. Support replied the same day when I had questions about fees.",
       featured: false,
       createdAt: new Date(now - 23 * DAY),
     },
@@ -243,10 +266,10 @@ async function main() {
       id: "seed-review-8",
       authorName: "Nia B.",
       handle: "@niabuilds",
-      plan: "TWO_MONTH",
+      plan: "ONE_MONTH",
       rating: 4,
       title: "Good term length",
-      body: "Two months was enough to launch, test the positions page and run a second campaign. I would have liked a reminder before expiry, but the plan did exactly what it said on the pricing page.",
+      body: "One month was enough to launch, test the positions page and run a second campaign. I would have liked a reminder before expiry, but the plan did exactly what it said on the pricing page.",
       featured: false,
       createdAt: new Date(now - 27 * DAY),
     },
@@ -269,6 +292,36 @@ async function main() {
     });
   }
 
+  // Sample access requests from the sign-up tab.
+  const referrals = [
+    {
+      id: "seed-referral-1",
+      referrer: "@marcusonchain",
+      discoverySource: "Telegram",
+      contactHint: "DM @marcus",
+      createdAt: new Date(now - DAY),
+    },
+    {
+      id: "seed-referral-2",
+      referrer: null,
+      discoverySource: "X / Twitter",
+      contactHint: null,
+      createdAt: new Date(now - 2 * DAY),
+    },
+  ];
+
+  for (const referral of referrals) {
+    await prisma.referralRequest.upsert({
+      where: { id: referral.id },
+      create: referral,
+      update: {
+        referrer: referral.referrer,
+        discoverySource: referral.discoverySource,
+        contactHint: referral.contactHint,
+      },
+    });
+  }
+
   const counts = {
     users: await prisma.user.count(),
     accounts: await prisma.account.count(),
@@ -276,6 +329,7 @@ async function main() {
     verificationTokens: await prisma.verificationToken.count(),
     payments: await prisma.payment.count(),
     reviews: await prisma.review.count(),
+    referrals: await prisma.referralRequest.count(),
   };
 
   console.log("Seed complete:", counts);

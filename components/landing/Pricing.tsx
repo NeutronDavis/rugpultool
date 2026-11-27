@@ -24,8 +24,15 @@ export function Pricing() {
             Two plans. Pay in SOL at the live rate.
           </p>
           <p className="mt-2 text-sm text-primary/80">
-            Unlock launch and position controls. Need a done-with-you launch? See the launch desk
-            below.
+            Unlock launch and position controls.{" "}
+            <a
+              href="https://t.me/Rugpulltooldev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline underline-offset-2 hover:no-underline"
+            >
+              Need a done-with-you launch?
+            </a>
           </p>
         </div>
 
@@ -57,7 +64,7 @@ export function Pricing() {
                 <div className="text-center">
                   <h3 className="text-lg font-semibold tracking-tight">{plan.name}</h3>
                   <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-base-content/35">
-                    {plan.termDays ? `${plan.termDays} days` : "Lifetime access"}
+                    {plan.termDays} days
                   </p>
                 </div>
 

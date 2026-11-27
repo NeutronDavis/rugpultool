@@ -9,8 +9,8 @@ datasource db {
 
 enum Plan {
   FREE
-  TWO_MONTH
-  LIFETIME
+  ONE_MONTH
+  ONE_YEAR
 }
 
 enum Role {
@@ -21,6 +21,9 @@ enum Role {
 enum AdminAction {
   PLAN_CHANGED
   PASSWORD_RESET
+  LICENSE_KEY_RESET
+  USERNAME_CHANGED
+  ACCOUNT_CREATED
   ACCOUNT_DISABLED
   ACCOUNT_ENABLED
   ACCOUNT_DELETED
@@ -35,13 +38,18 @@ enum PaymentStatus {
 model User {
   id             String    @id @default(cuid())
   name           String?   @db.VarChar(80)
-  email          String    @unique @db.VarChar(191)
+  // Optional for legacy/admin accounts. Username + license key is the login.
+  email          String?   @unique @db.VarChar(191)
   emailVerified  DateTime?
   image          String?   @db.VarChar(512)
-  // Null for OAuth-only accounts.
+  // Primary login identifier, stored lowercase.
+  username       String?   @unique @db.VarChar(64)
+  // bcrypt hash of the license key. The plaintext is shown once in /admin.
+  licenseKeyHash String?   @db.VarChar(255)
+  // Legacy credentials hash kept for backwards compatibility.
   passwordHash   String?   @db.VarChar(255)
   plan           Plan      @default(FREE)
-  // Null on paid tiers = lifetime access. Set for the 60-day plan.
+  // Both paid plans are time-boxed; null means no active paid term.
   planExpiresAt  DateTime?
   role           Role      @default(USER)
   disabled       Boolean   @default(false)
@@ -63,6 +71,21 @@ model User {
   @@index([disabled])
   @@index([createdAt])
   @@map("users")
+}
+
+/**
+ * Access requests captured from the public sign-up tab. Accounts are still
+ * provisioned manually in /admin after the requestor messages Telegram.
+ */
+model ReferralRequest {
+  id              String   @id @default(cuid())
+  referrer        String?  @db.VarChar(191)
+  discoverySource String?  @db.VarChar(191)
+  contactHint     String?  @db.VarChar(191)
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("referral_requests")
 }
 
 /**

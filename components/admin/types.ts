@@ -1,9 +1,10 @@
-export type AdminPlan = "FREE" | "TWO_MONTH" | "LIFETIME";
+export type AdminPlan = "FREE" | "ONE_MONTH" | "ONE_YEAR";
 export type AdminRole = "USER" | "ADMIN";
 
 export type AdminUserRow = {
   id: string;
-  email: string;
+  username: string | null;
+  email: string | null;
   name: string | null;
   plan: AdminPlan;
   planExpiresAt: string | null;
@@ -14,7 +15,7 @@ export type AdminUserRow = {
   disabledReason: string | null;
   createdAt: string;
   createdAtLabel: string;
-  hasPassword: boolean;
+  hasLicenseKey: boolean;
   entitled: boolean;
 };
 
@@ -53,6 +54,15 @@ export type AdminAuditRow = {
   fromExpiresAt: string | null;
   toExpiresAt: string | null;
   note: string | null;
+  createdAt: string;
+  createdAtLabel: string;
+};
+
+export type AdminReferralRow = {
+  id: string;
+  referrer: string | null;
+  discoverySource: string | null;
+  contactHint: string | null;
   createdAt: string;
   createdAtLabel: string;
 };

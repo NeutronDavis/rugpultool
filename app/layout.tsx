@@ -18,9 +18,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "rugpulltool — launch a coin with no liquidity to pull",
+  title: "rugpulltool — launch and control memecoins",
   description:
-    "Launch Solana memecoins on a bonding curve in one signed transaction. The SOL reserve is program-owned, there is no LP token to pull, and your tokens are yours to sell at any time.",
+    "Launch Solana memecoins on a bonding curve in one signed transaction. Creator-owned liquidity, creator-held authorities, and your dev buy disclosed before you sign.",
 };
 
 export const viewport: Viewport = {

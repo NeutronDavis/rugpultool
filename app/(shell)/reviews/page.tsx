@@ -1,30 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  Activity,
-  ArrowRight,
-  Clock,
-  Megaphone,
-  MessageSquareQuote,
-  Quote,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { MessageSquareQuote, Quote, Sparkles, Star } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Reviews — rugpulltool",
   description:
-    "What users say about the rugpulltool risk radar, Launch Studio and Solana Pay plans.",
+    "Reviews from Rugpulltool users about the risk radar, Launch Studio and subscription plans.",
 };
 
 export const dynamic = "force-dynamic";
 
 const PLAN_LABEL: Record<string, string> = {
   FREE: "Free",
-  TWO_MONTH: "2-Month",
-  LIFETIME: "Lifetime",
+  ONE_MONTH: "1-Month",
+  ONE_YEAR: "1-Year",
 };
 
 type ReviewRow = {
@@ -81,43 +71,11 @@ export default async function ReviewsPage() {
           <span>Community reviews</span>
         </div>
         <h1 className="text-2xl font-extrabold tracking-tight text-base-content sm:text-4xl">
-          What users say about rugpulltool
+          Reviews from Rugpulltool Users
         </h1>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-base-content/60 sm:text-base">
-          Honest notes from people using the radar, Launch Studio and Positions. Reviews are
-          individual experiences, not financial advice.
+          Honest notes from people using the radar, Launch Studio and Positions.
         </p>
-      </div>
-
-      {/* Reopening notice */}
-      <div className="mt-6 rounded-xl border border-info/30 bg-info/10 p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex gap-3">
-            <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-info/15 text-info">
-              <Megaphone className="h-4 w-4" />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-base-content/85">
-                Reviews are opening back up soon
-              </p>
-              <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-base-content/60">
-                We are rebuilding the review submission and moderation flow. Existing reviews are
-                shown below. Check back soon to add yours — we would love to hear what worked and
-                what did not.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled
-            className="btn btn-disabled btn-sm shrink-0 gap-2"
-            title="Review submissions are temporarily closed"
-          >
-            <Clock className="h-3.5 w-3.5" />
-            Write a review
-            <span className="badge badge-xs badge-ghost">Soon</span>
-          </button>
-        </div>
       </div>
 
       {loadFailed && (
@@ -184,43 +142,16 @@ export default async function ReviewsPage() {
                 No reviews published yet
               </p>
               <p className="max-w-sm text-[12.5px] text-base-content/50">
-                We are collecting the first batch. Reviews will appear here when submissions
-                reopen.
+                User reviews will appear here as they are published.
               </p>
             </div>
           </div>
         )
       )}
 
-      {/* Footer CTA */}
-      <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-xl border border-base-300 bg-base-200/40 p-5 sm:flex-row">
-        <div>
-          <p className="text-sm font-semibold text-base-content/80">
-            Want to see the radar for yourself?
-          </p>
-          <p className="mt-1 text-[12.5px] text-base-content/50">
-            The risk radar is free and needs no account. Launch and position tools are paid.
-          </p>
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-          <Link href="/dashboard" className="btn btn-outline btn-sm gap-1.5">
-            <Activity className="h-3.5 w-3.5" />
-            Open the radar
-          </Link>
-          <Link href="/#pricing" className="btn btn-primary btn-sm gap-1.5">
-            View plans
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-
-      <p className="mt-5 text-[11px] leading-relaxed text-base-content/35">
+      <p className="mt-8 text-[11px] leading-relaxed text-base-content/35">
         Reviews reflect individual user experiences and are not investment advice. Memecoins are
-        highly volatile and most go to zero. Read the{" "}
-        <Link href="/terms#risk" className="link link-hover">
-          risk notice
-        </Link>
-        .
+        highly volatile and most go to zero. Always verify a contract before trading.
       </p>
     </div>
   );

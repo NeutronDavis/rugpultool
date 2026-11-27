@@ -9,7 +9,7 @@ import { normalizePaidPlan, planDisplayName } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Sign in — rugpulltool",
-  description: "Sign in to launch tokens and manage positions.",
+  description: "Sign in with your username and license key to launch tokens and manage positions.",
 };
 
 export default async function LoginPage({
@@ -23,10 +23,6 @@ export default async function LoginPage({
     redirect(plan ? `/checkout?plan=${plan.toLowerCase()}` : "/launch");
   }
 
-  const googleEnabled = Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-  );
-
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center py-6 sm:py-10 px-3 sm:px-4">
       <div className="mb-8 flex flex-col items-center">
@@ -34,11 +30,11 @@ export default async function LoginPage({
         <p className="mt-3 max-w-sm text-center text-[13px] leading-relaxed text-base-content/45">
           {plan
             ? `Sign in to continue with the ${planDisplayName(plan)} plan.`
-            : "Sign in to launch tokens and manage positions. The risk radar stays open to everyone."}
+            : "Sign in with your username and license key. The risk radar stays open to everyone."}
         </p>
       </div>
 
-      <AuthForm googleEnabled={googleEnabled} plan={plan} />
+      <AuthForm plan={plan} />
     </div>
   );
 }

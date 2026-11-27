@@ -7,8 +7,8 @@ import {
   AlertTriangle,
   BadgeCheck,
   CalendarClock,
+  CalendarDays,
   CreditCard,
-  Infinity as InfinityIcon,
   UserX,
   Users,
 } from "lucide-react";
@@ -18,7 +18,11 @@ import {
   formatAdminDate,
   formatAdminDateTime,
 } from "@/components/admin/AdminBadges";
-import type { AdminAuditRow, AdminUserRow } from "@/components/admin/types";
+import type {
+  AdminAuditRow,
+  AdminReferralRow,
+  AdminUserRow,
+} from "@/components/admin/types";
 import { StatCard } from "@/components/StatCard";
 import { authOptions } from "@/lib/auth";
 import { isLivePlan } from "@/lib/plans";
@@ -26,7 +30,7 @@ import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Admin — rugpulltool",
-  description: "Manage users, plans, and account access.",
+  description: "Manage users, license keys, plans, and account access.",
   robots: { index: false, follow: false },
 };
 
@@ -43,7 +47,7 @@ type SearchParams = {
 
 function normalizePlanFilter(value: string | undefined) {
   const upper = (value ?? "ALL").toUpperCase();
-  return ["ALL", "FREE", "TWO_MONTH", "LIFETIME", "EXPIRED"].includes(upper)
+  return ["ALL", "FREE", "ONE_MONTH", "ONE_YEAR", "EXPIRED"].includes(upper)
     ? upper
     : "ALL";
 }
@@ -66,8 +70,8 @@ async function withDbRetry<T>(fn: () => Promise<T>, attempts = 2): Promise<T> {
 type CountRow = {
   total: bigint;
   entitled: bigint;
-  lifetime: bigint;
-  twoMonth: bigint;
+  oneYear: bigint;
+  oneMonth: bigint;
   expired: bigint;
   disabled: bigint;
   payments: bigint;
@@ -77,10 +81,10 @@ async function getCounts() {
   const [row] = await prisma.$queryRaw<CountRow[]>`
     SELECT
       COUNT(*) AS total,
-      COUNT(CASE WHEN disabled = 0 AND (plan = 'LIFETIME' OR (plan = 'TWO_MONTH' AND planExpiresAt > UTC_TIMESTAMP(3))) THEN 1 END) AS entitled,
-      COUNT(CASE WHEN plan = 'LIFETIME' THEN 1 END) AS lifetime,
-      COUNT(CASE WHEN plan = 'TWO_MONTH' AND planExpiresAt > UTC_TIMESTAMP(3) THEN 1 END) AS twoMonth,
-      COUNT(CASE WHEN plan = 'TWO_MONTH' AND planExpiresAt <= UTC_TIMESTAMP(3) THEN 1 END) AS expired,
+      COUNT(CASE WHEN disabled = 0 AND plan IN ('ONE_MONTH','ONE_YEAR') AND planExpiresAt > UTC_TIMESTAMP(3) THEN 1 END) AS entitled,
+      COUNT(CASE WHEN plan = 'ONE_YEAR' AND planExpiresAt > UTC_TIMESTAMP(3) THEN 1 END) AS oneYear,
+      COUNT(CASE WHEN plan = 'ONE_MONTH' AND planExpiresAt > UTC_TIMESTAMP(3) THEN 1 END) AS oneMonth,
+      COUNT(CASE WHEN plan IN ('ONE_MONTH','ONE_YEAR') AND (planExpiresAt IS NULL OR planExpiresAt <= UTC_TIMESTAMP(3)) THEN 1 END) AS expired,
       COUNT(CASE WHEN disabled = 1 THEN 1 END) AS disabled,
       (SELECT COUNT(*) FROM payments WHERE status = 'CONFIRMED') AS payments
     FROM users
@@ -89,8 +93,8 @@ async function getCounts() {
   return {
     total: Number(row?.total ?? 0),
     entitled: Number(row?.entitled ?? 0),
-    lifetime: Number(row?.lifetime ?? 0),
-    twoMonth: Number(row?.twoMonth ?? 0),
+    oneYear: Number(row?.oneYear ?? 0),
+    oneMonth: Number(row?.oneMonth ?? 0),
     expired: Number(row?.expired ?? 0),
     disabled: Number(row?.disabled ?? 0),
     payments: Number(row?.payments ?? 0),
@@ -114,15 +118,26 @@ export default async function AdminPage({
     ...(q
       ? {
           OR: [
+            { username: { contains: q } },
             { email: { contains: q } },
             { name: { contains: q } },
           ],
         }
       : {}),
     ...(planFilter === "EXPIRED"
-      ? { plan: "TWO_MONTH", planExpiresAt: { lte: new Date() } }
+      ? {
+          AND: [
+            { plan: { in: ["ONE_MONTH", "ONE_YEAR"] } },
+            {
+              OR: [
+                { planExpiresAt: null },
+                { planExpiresAt: { lte: new Date() } },
+              ],
+            },
+          ],
+        }
       : planFilter !== "ALL"
-        ? { plan: planFilter as "FREE" | "TWO_MONTH" | "LIFETIME" }
+        ? { plan: planFilter as "FREE" | "ONE_MONTH" | "ONE_YEAR" }
         : {}),
     ...(statusFilter === "DISABLED"
       ? { disabled: true }
@@ -135,7 +150,7 @@ export default async function AdminPage({
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(requestedPage, pageCount);
 
-  const [users, counts, audit] = await Promise.all([
+  const [users, counts, audit, referrals] = await Promise.all([
     withDbRetry(() =>
       prisma.user.findMany({
         where,
@@ -144,6 +159,7 @@ export default async function AdminPage({
         take: PAGE_SIZE,
         select: {
           id: true,
+          username: true,
           email: true,
           name: true,
           plan: true,
@@ -153,7 +169,7 @@ export default async function AdminPage({
           disabledAt: true,
           disabledReason: true,
           createdAt: true,
-          passwordHash: true,
+          licenseKeyHash: true,
         },
       })
     ),
@@ -164,10 +180,17 @@ export default async function AdminPage({
         take: 20,
       })
     ),
+    withDbRetry(() =>
+      prisma.referralRequest.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 20,
+      })
+    ),
   ]);
 
   const userRows: AdminUserRow[] = users.map((user) => ({
     id: user.id,
+    username: user.username,
     email: user.email,
     name: user.name,
     plan: user.plan,
@@ -181,7 +204,7 @@ export default async function AdminPage({
     disabledReason: user.disabledReason,
     createdAt: user.createdAt.toISOString(),
     createdAtLabel: formatAdminDate(user.createdAt.toISOString()),
-    hasPassword: Boolean(user.passwordHash),
+    hasLicenseKey: Boolean(user.licenseKeyHash),
     entitled: !user.disabled && isLivePlan(user.plan, user.planExpiresAt),
   }));
 
@@ -199,6 +222,15 @@ export default async function AdminPage({
     createdAtLabel: formatAdminDateTime(entry.createdAt.toISOString()),
   }));
 
+  const referralRows: AdminReferralRow[] = referrals.map((entry) => ({
+    id: entry.id,
+    referrer: entry.referrer,
+    discoverySource: entry.discoverySource,
+    contactHint: entry.contactHint,
+    createdAt: entry.createdAt.toISOString(),
+    createdAtLabel: formatAdminDateTime(entry.createdAt.toISOString()),
+  }));
+
   return (
     <div className="py-4 sm:py-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -210,8 +242,8 @@ export default async function AdminPage({
             Users &amp; subscriptions
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-base-content/55">
-            Search accounts, override plans, reset passwords, and suspend
-            access. Every change is logged.
+            Provision accounts, manage usernames and license keys, override
+            plans, and suspend access. Every change is logged.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-base-content/45">
@@ -239,22 +271,22 @@ export default async function AdminPage({
           variant="success"
         />
         <StatCard
-          title="Lifetime"
-          value={counts.lifetime}
-          subtitle="Never expires"
-          icon={<InfinityIcon className="h-4 w-4" />}
-        />
-        <StatCard
-          title="2-Month"
-          value={counts.twoMonth}
+          title="1-Year"
+          value={counts.oneYear}
           subtitle="Active terms"
           icon={<CalendarClock className="h-4 w-4" />}
+        />
+        <StatCard
+          title="1-Month"
+          value={counts.oneMonth}
+          subtitle="Active terms"
+          icon={<CalendarDays className="h-4 w-4" />}
           variant="warn"
         />
         <StatCard
           title="Expired"
           value={counts.expired}
-          subtitle="2-Month lapsed"
+          subtitle="Lapsed terms"
           icon={<AlertTriangle className="h-4 w-4" />}
           variant="danger"
         />
@@ -279,7 +311,7 @@ export default async function AdminPage({
           <input
             name="q"
             defaultValue={q}
-            placeholder="Email or name"
+            placeholder="Username, email or name"
             className="input input-bordered input-sm w-full"
           />
         </label>
@@ -295,8 +327,8 @@ export default async function AdminPage({
           >
             <option value="ALL">All plans</option>
             <option value="FREE">Free</option>
-            <option value="TWO_MONTH">2-Month</option>
-            <option value="LIFETIME">Lifetime</option>
+            <option value="ONE_MONTH">1-Month</option>
+            <option value="ONE_YEAR">1-Year</option>
             <option value="EXPIRED">Expired</option>
           </select>
         </label>
@@ -329,6 +361,7 @@ export default async function AdminPage({
       <AdminUsersPanel
         users={userRows}
         audit={auditRows}
+        referrals={referralRows}
         adminId={session.user.id}
         page={page}
         pageCount={pageCount}

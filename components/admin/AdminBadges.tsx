@@ -2,14 +2,14 @@ import type { AdminUserRow } from "./types";
 
 const PLAN_LABEL: Record<string, string> = {
   FREE: "Free",
-  TWO_MONTH: "2-Month",
-  LIFETIME: "Lifetime",
+  ONE_MONTH: "1-Month",
+  ONE_YEAR: "1-Year",
 };
 
 const PLAN_CLASS: Record<string, string> = {
   FREE: "badge-ghost",
-  TWO_MONTH: "badge-warning",
-  LIFETIME: "badge-success",
+  ONE_MONTH: "badge-warning",
+  ONE_YEAR: "badge-success",
 };
 
 export function PlanBadge({ plan }: { plan: string }) {
@@ -56,9 +56,6 @@ export function formatAdminDateTime(iso: string | null | undefined) {
 }
 
 export function formatExpiry(plan: string, label: string | null) {
-  if (plan === "LIFETIME") {
-    return <span className="text-base-content/40">Never</span>;
-  }
   if (plan === "FREE" || !label) {
     return <span className="text-base-content/40">—</span>;
   }
@@ -67,7 +64,10 @@ export function formatExpiry(plan: string, label: string | null) {
 
 export const ACTION_LABEL: Record<string, string> = {
   PLAN_CHANGED: "Plan changed",
-  PASSWORD_RESET: "Password reset",
+  PASSWORD_RESET: "Password reset (legacy)",
+  LICENSE_KEY_RESET: "License key reset",
+  USERNAME_CHANGED: "Username changed",
+  ACCOUNT_CREATED: "Account created",
   ACCOUNT_DISABLED: "Account disabled",
   ACCOUNT_ENABLED: "Account enabled",
   ACCOUNT_DELETED: "Account deleted",

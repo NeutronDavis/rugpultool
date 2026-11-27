@@ -27,7 +27,7 @@ The risk radar itself needs **no database** — tokens are discovered, enriched,
   - Top 10 holder concentration table with insider flags.
   - Direct links to DexScreener, RugCheck, and Solscan.
 - **Methodology & Safety (`/about`)**:
-  - Clear explanation of pipeline heuristics, zero-DB architecture, and legal disclaimers.
+  - Clear explanation of pipeline heuristics, zero-DB radar architecture, and the creator-owned liquidity disclosure.
 
 ---
 
@@ -124,8 +124,10 @@ npm start
 
 ## 🔐 Authentication, Database & Subscriptions
 
-Google sign-in/sign-up, database publishing, seed accounts, and the subscription
-strategy are documented in **[`doc/auth-and-billing.md`](doc/auth-and-billing.md)**.
+Sign-in uses a **username + license key**, provisioned manually in `/admin`.
+Access requests from the sign-up tab are stored as `referral_requests` and the
+visitor is redirected to Telegram. Database publishing, seed accounts, and the
+subscription strategy are documented in **[`doc/auth-and-billing.md`](doc/auth-and-billing.md)**.
 
 Quick reference:
 
@@ -135,19 +137,15 @@ npm run db:seed     # insert demo users (all plans) + example rows
 npm run db:studio   # browse the database
 ```
 
-Demo login: `demo@rugpulltool` / `Demo1234!` (LIFETIME, lifetime).
+Demo login: `demo` / `DEMO-LICENSE-KEY-2026` (1-Year).
 
-Admin login: `admin@rugpulltool` / `Admin1234!` (LIFETIME, ADMIN role) at
+Admin login: `admin` / `ADMIN-LICENSE-KEY-2026` (1-Year, ADMIN role) at
 `/admin`.
-
-Google OAuth needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; the button is
-hidden until both are set. Redirect URI:
-`http://localhost:3001/api/auth/callback/google`.
 
 ### Solana Pay checkout
 
 Paid plans are sold in SOL. Set a treasury address, then visit
-`/checkout?plan=basic` (or pick a plan on the landing page):
+`/checkout?plan=one_month` (or pick a plan on the landing page):
 
 ```env
 NEXT_PUBLIC_TREASURY_WALLET=<your Solana treasury address>
@@ -171,7 +169,7 @@ A wallet-signed pump.fun-style launch flow, additive to the radar.
 3. `/api/launch` asks PumpPortal to assemble an unsigned `create` transaction for the `pump` or `bonk` venue.
 4. The client signs with the mint keypair plus the connected wallet and broadcasts to `NEXT_PUBLIC_SOLANA_RPC_URL`.
 
-**Why the liquidity cannot be pulled:** a bonding curve's liquidity is program-owned. There is no LP token, so there is no liquidity for a creator to withdraw. The remaining risk vector is a creator selling a dev allocation, which is why the pre-flight panel discloses the exact dev buy before signing.
+**Liquidity and authorities are creator-owned:** the creator controls the LP tokens and can withdraw liquidity. Mint and freeze authorities remain in the creator's hands. The pre-flight panel discloses the exact dev buy, estimated cost, liquidity source and authority status before signing.
 
 **Required environment**
 

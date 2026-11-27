@@ -7,12 +7,16 @@ const WalletMultiButton = dynamic(
   { ssr: false }
 );
 
-/** Desktop navbar — shown only on lg+ */
+/**
+ * Wallet connect trigger. The wallet-adapter stylesheet is unlayered, so its
+ * 48px height / 24px padding beat Tailwind utilities; the compact sizing lives
+ * in `app/globals.css` under `.rpt-wallet-connect`.
+ */
 export function ConnectButton({ className = "" }: { className?: string }) {
   return (
-    <div className="hidden lg:block shrink-0 max-w-full">
+    <div className="min-w-0 shrink-0">
       <WalletMultiButton
-        className={`btn btn-primary btn-sm text-xs px-2.5 h-9 min-h-0 truncate max-w-[160px] ${className}`}
+        className={`rpt-wallet-connect max-w-[160px] ${className}`}
       />
     </div>
   );

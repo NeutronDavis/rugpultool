@@ -21,9 +21,9 @@ import { prisma } from "@/lib/prisma";
 import { RatesUnavailableError, getSolUsd, usdToSol } from "@/lib/rates";
 import {
   PLAN_RANK,
-  TWO_MONTH_DURATION_DAYS,
   isLivePlan,
   planDisplayName,
+  planDurationDays,
   planUsd,
   type PaidPlan,
 } from "@/lib/plans";
@@ -93,7 +93,7 @@ export function buildSolanaPayUrl(input: {
   const url = new URL(`solana:${input.recipient}`);
   url.searchParams.set("amount", String(input.amountSol));
   url.searchParams.set("reference", input.reference);
-  url.searchParams.set("label", "SolRugWatch");
+  url.searchParams.set("label", "Rugpulltool");
   url.searchParams.set("message", `${planDisplayName(input.plan)} package`);
   return url.toString();
 }
@@ -396,14 +396,15 @@ export async function applyPlanChange(
     };
   }
 
-  let planExpiresAt: Date | null = null;
-  if (purchasedPlan === "TWO_MONTH") {
-    const base =
-      currentLive && user.plan === Plan.TWO_MONTH && user.planExpiresAt
-        ? user.planExpiresAt
-        : now;
-    planExpiresAt = new Date(base.getTime() + TWO_MONTH_DURATION_DAYS * DAY_MS);
-  }
+  // Renewing the same live plan extends its existing expiry; otherwise the new
+  // term starts now. Both paid plans are time-boxed.
+  const base =
+    currentLive && user.plan === Plan[purchasedPlan] && user.planExpiresAt
+      ? user.planExpiresAt
+      : now;
+  const planExpiresAt = new Date(
+    base.getTime() + planDurationDays(purchasedPlan) * DAY_MS
+  );
 
   const updated = await tx.user.update({
     where: { id: userId },

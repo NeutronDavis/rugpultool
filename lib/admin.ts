@@ -1,17 +1,19 @@
 import { randomBytes } from "node:crypto";
 
-import { AdminAction, type Plan, type Prisma } from "@prisma/client";
+import { AdminAction, Prisma, type Plan } from "@prisma/client";
 import { hash } from "bcryptjs";
 import { getServerSession } from "next-auth";
 
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { TWO_MONTH_DURATION_DAYS } from "@/lib/plans";
+import { planDurationDays } from "@/lib/plans";
 import type { UserRole } from "@/types/next-auth";
 
 export const ADMIN_PAGE_SIZE = 25;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const USERNAME_RE = /^[a-z0-9][a-z0-9_.-]{2,63}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Aiven can take several seconds per round trip. The default interactive
 // transaction budget (5s) is too tight for a write + audit insert.
@@ -32,7 +34,7 @@ export type AdminActor = {
   email: string;
 };
 
-export type AdminPlan = "FREE" | "TWO_MONTH" | "LIFETIME";
+export type AdminPlan = "FREE" | "ONE_MONTH" | "ONE_YEAR";
 
 /** Server-side guard for every admin page and API route. */
 export async function requireAdmin(): Promise<AdminActor> {
@@ -40,13 +42,24 @@ export async function requireAdmin(): Promise<AdminActor> {
   if (!session?.user?.id) throw new AdminError("Sign in required.", 401);
   if (!session.user.isAdmin) throw new AdminError("Admin access required.", 403);
 
-  return { id: session.user.id, email: session.user.email ?? "" };
+  return {
+    id: session.user.id,
+    email: session.user.email ?? session.user.username ?? session.user.id,
+  };
 }
 
 export async function getTargetUser(userId: string) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new AdminError("User not found.", 404);
   return user;
+}
+
+function displayUser(user: {
+  username: string | null;
+  email: string | null;
+  id: string;
+}) {
+  return user.username ?? user.email ?? user.id;
 }
 
 function assertNotSelf(adminId: string, targetId: string) {
@@ -76,11 +89,37 @@ export function normalizeAdminPlan(value: unknown): AdminPlan {
   if (typeof value !== "string") {
     throw new AdminError("Choose a valid plan.", 400);
   }
-  const upper = value.trim().toUpperCase();
-  if (upper === "FREE" || upper === "TWO_MONTH" || upper === "LIFETIME") {
+  const upper = value.trim().toUpperCase().replace(/[-\s]+/g, "_");
+  if (upper === "FREE" || upper === "ONE_MONTH" || upper === "ONE_YEAR") {
     return upper;
   }
   throw new AdminError("Choose a valid plan.", 400);
+}
+
+export function normalizeUsername(value: unknown): string {
+  if (typeof value !== "string") {
+    throw new AdminError("Enter a username.", 400);
+  }
+  const username = value.trim().toLowerCase();
+  if (!USERNAME_RE.test(username)) {
+    throw new AdminError(
+      "Username must be 3–64 characters: letters, numbers, dot, dash or underscore.",
+      400
+    );
+  }
+  return username;
+}
+
+function normalizeEmail(value: unknown): string | null {
+  if (value == null || value === "") return null;
+  if (typeof value !== "string") {
+    throw new AdminError("Enter a valid email address.", 400);
+  }
+  const email = value.trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || email.length > 191) {
+    throw new AdminError("Enter a valid email address.", 400);
+  }
+  return email;
 }
 
 function parseExpiry(value: unknown): Date | null {
@@ -106,6 +145,31 @@ function cleanNote(value: unknown): string | null {
     throw new AdminError("Note must be 255 characters or fewer.", 400);
   }
   return note;
+}
+
+function generateLicenseKey(): string {
+  return `RPT-${randomBytes(15).toString("base64url")}`;
+}
+
+async function hashLicenseKey(plain: string): Promise<string> {
+  if (plain.length < 8 || plain.length > 72) {
+    throw new AdminError("License key must be between 8 and 72 characters.", 400);
+  }
+  return hash(plain, 12);
+}
+
+function isUniqueViolation(err: unknown) {
+  return (
+    err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002"
+  );
+}
+
+function expiryForPlan(plan: AdminPlan, provided: unknown): Date | null {
+  if (plan === "FREE") return null;
+  return (
+    parseExpiry(provided) ??
+    new Date(Date.now() + planDurationDays(plan) * DAY_MS)
+  );
 }
 
 type AuditInput = {
@@ -138,6 +202,74 @@ async function writeAudit(tx: Prisma.TransactionClient, input: AuditInput) {
 }
 
 /**
+ * Creates an account with a username and a generated license key. The
+ * plaintext key is returned once so the admin can send it to the user.
+ */
+export async function createAdminUser(input: {
+  admin: AdminActor;
+  username: string;
+  email?: string | null;
+  name?: string | null;
+  plan: string;
+  planExpiresAt?: string | null;
+  note?: string | null;
+}) {
+  const username = normalizeUsername(input.username);
+  const email = normalizeEmail(input.email);
+  const name =
+    typeof input.name === "string" && input.name.trim()
+      ? input.name.trim().slice(0, 80)
+      : null;
+  const plan = normalizeAdminPlan(input.plan);
+  const planExpiresAt = expiryForPlan(plan, input.planExpiresAt);
+  const note = cleanNote(input.note);
+  const licenseKey = generateLicenseKey();
+  const licenseKeyHash = await hashLicenseKey(licenseKey);
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          username,
+          email,
+          name,
+          licenseKeyHash,
+          plan: plan as Plan,
+          planExpiresAt,
+        },
+        select: {
+          id: true,
+          username: true,
+          email: true,
+          name: true,
+          plan: true,
+          planExpiresAt: true,
+          role: true,
+          disabled: true,
+        },
+      });
+
+      await writeAudit(tx, {
+        admin: input.admin,
+        targetUserId: user.id,
+        targetEmail: displayUser(user),
+        action: AdminAction.ACCOUNT_CREATED,
+        toPlan: plan as Plan,
+        toExpiresAt: planExpiresAt,
+        note,
+      });
+
+      return { user, licenseKey };
+    }, TRANSACTION_OPTIONS);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      throw new AdminError("That username or email is already in use.", 409);
+    }
+    throw err;
+  }
+}
+
+/**
  * Direct admin override of a user's plan. This intentionally bypasses
  * `applyPlanChange` so downgrades and arbitrary expiry dates are possible.
  */
@@ -151,13 +283,7 @@ export async function setUserPlan(input: {
   const plan = normalizeAdminPlan(input.plan);
   const note = cleanNote(input.note);
   const target = await getTargetUser(input.userId);
-
-  let planExpiresAt: Date | null = null;
-  if (plan === "TWO_MONTH") {
-    planExpiresAt =
-      parseExpiry(input.planExpiresAt) ??
-      new Date(Date.now() + TWO_MONTH_DURATION_DAYS * DAY_MS);
-  }
+  const planExpiresAt = expiryForPlan(plan, input.planExpiresAt);
 
   return prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
@@ -165,6 +291,7 @@ export async function setUserPlan(input: {
       data: { plan: plan as Plan, planExpiresAt },
       select: {
         id: true,
+        username: true,
         email: true,
         name: true,
         plan: true,
@@ -177,7 +304,7 @@ export async function setUserPlan(input: {
     await writeAudit(tx, {
       admin: input.admin,
       targetUserId: target.id,
-      targetEmail: target.email,
+      targetEmail: displayUser(target),
       action: AdminAction.PLAN_CHANGED,
       fromPlan: target.plan,
       toPlan: plan as Plan,
@@ -190,38 +317,77 @@ export async function setUserPlan(input: {
   }, TRANSACTION_OPTIONS);
 }
 
-export async function resetUserPassword(input: {
+/** Generates (or accepts) a new license key and stores only its bcrypt hash. */
+export async function resetLicenseKey(input: {
   admin: AdminActor;
   userId: string;
-  password?: string | null;
+  licenseKey?: string | null;
 }) {
   const target = await getTargetUser(input.userId);
   const supplied =
-    typeof input.password === "string" ? input.password.trim() : "";
+    typeof input.licenseKey === "string" ? input.licenseKey.trim() : "";
   const generated = supplied.length === 0;
-  const plain = supplied || randomBytes(12).toString("base64url");
-
-  if (plain.length < 8 || plain.length > 72) {
-    throw new AdminError("Password must be between 8 and 72 characters.", 400);
-  }
-
-  const passwordHash = await hash(plain, 12);
+  const plain = supplied || generateLicenseKey();
+  const licenseKeyHash = await hashLicenseKey(plain);
 
   await prisma.$transaction(async (tx) => {
     await tx.user.update({
       where: { id: target.id },
-      data: { passwordHash },
+      data: { licenseKeyHash },
     });
 
     await writeAudit(tx, {
       admin: input.admin,
       targetUserId: target.id,
-      targetEmail: target.email,
-      action: AdminAction.PASSWORD_RESET,
+      targetEmail: displayUser(target),
+      action: AdminAction.LICENSE_KEY_RESET,
     });
   }, TRANSACTION_OPTIONS);
 
-  return { password: plain, generated };
+  return { licenseKey: plain, generated };
+}
+
+export async function updateUsername(input: {
+  admin: AdminActor;
+  userId: string;
+  username: string;
+}) {
+  const username = normalizeUsername(input.username);
+  const target = await getTargetUser(input.userId);
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const updated = await tx.user.update({
+        where: { id: target.id },
+        data: { username },
+        select: {
+          id: true,
+          username: true,
+          email: true,
+          name: true,
+          plan: true,
+          planExpiresAt: true,
+          role: true,
+          disabled: true,
+        },
+      });
+
+      await writeAudit(tx, {
+        admin: input.admin,
+        targetUserId: target.id,
+        targetEmail: displayUser(target),
+        action: AdminAction.USERNAME_CHANGED,
+        note: `Username → ${username}`,
+      });
+
+      return updated;
+    }, TRANSACTION_OPTIONS);
+  } catch (err) {
+    if (isUniqueViolation(err)) {
+      throw new AdminError("That username is already in use.", 409);
+    }
+    throw err;
+  }
 }
 
 export async function setUserDisabled(input: {
@@ -249,6 +415,7 @@ export async function setUserDisabled(input: {
       },
       select: {
         id: true,
+        username: true,
         email: true,
         name: true,
         plan: true,
@@ -263,7 +430,7 @@ export async function setUserDisabled(input: {
     await writeAudit(tx, {
       admin: input.admin,
       targetUserId: target.id,
-      targetEmail: target.email,
+      targetEmail: displayUser(target),
       action: input.disabled
         ? AdminAction.ACCOUNT_DISABLED
         : AdminAction.ACCOUNT_ENABLED,
@@ -281,17 +448,21 @@ export async function setUserDisabled(input: {
 export async function deleteUser(input: {
   admin: AdminActor;
   userId: string;
-  confirmEmail: string;
+  confirmUsername: string;
 }) {
   const target = await getTargetUser(input.userId);
+  const expected = displayUser(target).toLowerCase();
   const confirm =
-    typeof input.confirmEmail === "string"
-      ? input.confirmEmail.trim().toLowerCase()
+    typeof input.confirmUsername === "string"
+      ? input.confirmUsername.trim().toLowerCase()
       : "";
+  const alsoMatchesEmail = target.email
+    ? confirm === target.email.toLowerCase()
+    : false;
 
-  if (confirm !== target.email.toLowerCase()) {
+  if (confirm !== expected && !alsoMatchesEmail) {
     throw new AdminError(
-      "Type the user's email to confirm permanent deletion.",
+      "Type the user's username to confirm permanent deletion.",
       400
     );
   }
@@ -305,7 +476,7 @@ export async function deleteUser(input: {
     await writeAudit(tx, {
       admin: input.admin,
       targetUserId: null,
-      targetEmail: target.email,
+      targetEmail: displayUser(target),
       action: AdminAction.ACCOUNT_DELETED,
       fromPlan: target.plan,
       fromExpiresAt: target.planExpiresAt,
@@ -321,6 +492,7 @@ export async function getUserDetail(userId: string) {
     where: { id: userId },
     select: {
       id: true,
+      username: true,
       email: true,
       name: true,
       image: true,
@@ -332,6 +504,7 @@ export async function getUserDetail(userId: string) {
       disabledReason: true,
       createdAt: true,
       passwordHash: true,
+      licenseKeyHash: true,
     },
   });
 

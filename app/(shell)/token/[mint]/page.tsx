@@ -88,7 +88,7 @@ export default function TokenDetailPage() {
           {error || "Could not retrieve risk telemetry for this token."}
         </p>
         <Link
-          href="/"
+          href="/dashboard"
           className="inline-flex items-center gap-1.5 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -110,7 +110,7 @@ export default function TokenDetailPage() {
       {/* Back button */}
       <div>
         <Link
-          href="/"
+          href="/dashboard"
           className="btn btn-ghost btn-xs gap-1.5 border border-base-300 text-base-content/70"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -341,6 +341,9 @@ export default function TokenDetailPage() {
                 style={{ width: `${Math.min(100, Math.max(0, token.lpLockedPct))}%` }}
               />
             </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-base-content/45">
+              Liquidity is creator-controlled through LP tokens and can be withdrawn at any time.
+            </p>
           </div>
         </div>
       </div>
@@ -477,7 +480,7 @@ export default function TokenDetailPage() {
       <div className="alert alert-warning alert-soft text-xs flex items-start gap-2.5">
         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning" />
         <div className="leading-relaxed">
-          <strong>Safety Notice:</strong> Risk indicators are <span className="underline font-semibold">&quot;Flagged by RugCheck data&quot;</span> and do not constitute accusations of malicious fraud. Automated contract scanners can produce false positives on newly launched tokens with non-standard launch pads or custom staking mechanisms.
+          <strong>Safety Notice:</strong> Risk indicators are <span className="underline font-semibold">&quot;Flagged by RugCheck data&quot;</span> and do not constitute accusations of malicious fraud. Automated contract scanners can produce false positives on newly launched tokens with non-standard launch pads or custom staking mechanisms. Creator-owned LP tokens can be withdrawn and mint/freeze authorities may remain active — verify the mint on Solscan before trading.
         </div>
       </div>
     </div>

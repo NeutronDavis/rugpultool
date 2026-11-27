@@ -32,12 +32,12 @@ export default async function CheckoutPage({
   const currentRank = PLAN_RANK[currentPlan as keyof typeof PLAN_RANK] ?? 0;
   const requestedRank = PLAN_RANK[plan];
 
-  // A live higher tier needs no payment. A 2-Month buyer repurchasing the
-  // 2-Month plan is a renewal, so let that through.
+  // A live higher tier needs no payment. Buying the same plan again is a
+  // renewal, so let that through.
   const alreadyActive =
     session.user.entitled &&
     currentRank >= requestedRank &&
-    !(plan === "TWO_MONTH" && currentPlan === "TWO_MONTH");
+    currentPlan !== plan;
 
   return (
     <div className="py-4 sm:py-8">
@@ -46,7 +46,7 @@ export default async function CheckoutPage({
         planName={planDisplayName(plan)}
         currentPlan={currentPlan}
         alreadyActive={alreadyActive}
-        email={session.user.email}
+        email={session.user.email ?? session.user.username}
       />
     </div>
   );

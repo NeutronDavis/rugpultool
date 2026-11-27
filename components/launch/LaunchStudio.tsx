@@ -310,16 +310,21 @@ export function LaunchStudio() {
             Pre-flight
           </h3>
           <dl className="mt-4 space-y-2.5 text-xs">
-            <Row label="Liquidity" value="Program-owned curve" good />
-            <Row label="LP token" value="None exists" good />
-            <Row label="Mint authority" value="Curve PDA" good />
-            <Row label="Dev buy" value={`${devBuy.toFixed(4)} SOL`} good={devBuy === 0} />
+            <Row label="Liquidity" value="Creator-owned LP" tone="warn" />
+            <Row label="LP token" value="Creator-owned — withdrawable" tone="warn" />
+            <Row label="Mint authority" value="Creator-held" tone="warn" />
+            <Row label="Freeze authority" value="Creator-held" tone="warn" />
+            <Row
+              label="Dev buy"
+              value={`${devBuy.toFixed(4)} SOL`}
+              tone={devBuy === 0 ? "good" : "warn"}
+            />
             <Row label="Est. cost" value={`~${estimatedCost} SOL`} />
           </dl>
           <p className="mt-4 text-[11px] leading-relaxed text-base-content/40">
-            There is no LP token on a bonding curve, so there is no liquidity for you to withdraw.
-            Buyers can still watch you sell a dev allocation — that is why it is shown here
-            before you launch.
+            Liquidity is controlled by the creator through LP tokens, so it can be withdrawn.
+            Mint and freeze authorities remain in the creator&apos;s hands. Your dev buy and
+            estimated cost are shown here before you sign.
           </p>
         </div>
 
@@ -439,16 +444,22 @@ function Field({
 function Row({
   label,
   value,
-  good,
+  tone = "neutral",
 }: {
   label: string;
   value: string;
-  good?: boolean;
+  tone?: "good" | "warn" | "neutral";
 }) {
+  const valueClass =
+    tone === "good"
+      ? "text-success font-medium"
+      : tone === "warn"
+        ? "text-warning font-medium"
+        : "text-base-content/80 font-mono";
   return (
     <div className="flex items-center justify-between gap-3">
       <dt className="text-base-content/50">{label}</dt>
-      <dd className={good ? "text-success font-medium" : "text-base-content/80 font-mono"}>{value}</dd>
+      <dd className={valueClass}>{value}</dd>
     </div>
   );
 }

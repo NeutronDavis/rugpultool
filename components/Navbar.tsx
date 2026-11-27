@@ -6,6 +6,7 @@ import { LogOut, Menu } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
 import { ConnectButton, ConnectButtonMobile } from "@/components/wallet/ConnectButton";
+import { planDisplayName, type PaidPlan } from "@/lib/plans";
 
 export function Navbar() {
   const { data: session, status } = useSession();
@@ -14,8 +15,8 @@ export function Navbar() {
   // Launch and Positions are the paid surface, so they stay hidden until sign-in.
   const links = [
     { href: "/dashboard", label: "Rugs" },
-    { href: "/docs", label: "Docs" },
     { href: "/reviews", label: "Reviews" },
+    { href: "/#pricing", label: "Pricing" },
     ...(authed
       ? [
           { href: "/launch", label: "Launch" },
@@ -25,12 +26,10 @@ export function Navbar() {
             : []),
         ]
       : []),
-    { href: "/#pricing", label: "Pricing" },
-    { href: "/#faq", label: "FAQ" },
   ];
 
-  const email = session?.user?.email ?? "";
-  const initials = email ? email.slice(0, 2).toUpperCase() : "??";
+  const accountLabel = session?.user?.username ?? session?.user?.email ?? "";
+  const initials = accountLabel ? accountLabel.slice(0, 2).toUpperCase() : "??";
 
   return (
     <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100/80 backdrop-blur-md">
@@ -100,7 +99,9 @@ export function Navbar() {
           <div className="navbar-end gap-1.5 sm:gap-2">
             {authed ? (
               <>
-                <ConnectButton />
+                <div className="hidden lg:block">
+                  <ConnectButton />
+                </div>
                 <div className="dropdown dropdown-end">
                   <div
                     tabIndex={0}
@@ -112,7 +113,7 @@ export function Navbar() {
                       {initials}
                     </span>
                     <span className="hidden max-w-[130px] truncate text-xs text-base-content/60 sm:inline">
-                      {email}
+                      {accountLabel}
                     </span>
                   </div>
                   <ul
@@ -121,9 +122,11 @@ export function Navbar() {
                   >
                     <li className="menu-title max-w-full truncate text-[11px] text-base-content/40">
                       <span className="flex w-full items-center justify-between gap-2">
-                        <span className="truncate">{email}</span>
+                        <span className="truncate">{accountLabel}</span>
                         <span className="badge badge-outline badge-xs shrink-0 border-base-300 text-[9px] uppercase tracking-[0.08em]">
-                          {session?.user?.plan ?? "FREE"}
+                          {session?.user?.plan && session.user.plan !== "FREE"
+                            ? planDisplayName(session.user.plan as PaidPlan)
+                            : "FREE"}
                         </span>
                       </span>
                     </li>

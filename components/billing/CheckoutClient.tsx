@@ -21,7 +21,7 @@ import {
 
 import { ConnectButton } from "@/components/wallet/ConnectButton";
 import { SolanaMark } from "@/components/brand/PartnerMarks";
-import type { PaidPlan } from "@/lib/plans";
+import { planDisplayName, type PaidPlan } from "@/lib/plans";
 
 type CheckoutPayment = {
   id: string;
@@ -220,8 +220,10 @@ export function CheckoutClient({
               <h1 className="text-xl font-semibold tracking-tight">You already have this plan</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-base-content/55">
                 {email ? `${email} is on the ` : "This account is on the "}
-                <span className="font-medium text-base-content/80">{currentPlan}</span> plan, which
-                already includes {planName}. There is nothing to pay.
+                <span className="font-medium text-base-content/80">
+                  {planDisplayName(currentPlan as PaidPlan)}
+                </span>{" "}
+                plan, which already includes {planName}. There is nothing to pay.
               </p>
             </div>
             <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
@@ -251,15 +253,17 @@ export function CheckoutClient({
               <h1 className="text-xl font-semibold tracking-tight">Payment confirmed</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-base-content/55">
                 {activatedPlan ?? planName} is now active
-                {activatedPlan === "TWO_MONTH" ? " for the next 60 days" : " for life"}. Launch Studio
-                and position controls are unlocked.
+                {activatedPlan === "ONE_MONTH"
+                  ? " for the next 30 days"
+                  : " for the next 365 days"}
+                . Launch Studio and position controls are unlocked.
               </p>
               {message && (
                 <p className="mt-2 text-xs text-base-content/45">{message}</p>
               )}
             </div>
             <Link href="/launch" className="btn btn-primary w-full sm:w-auto">
-              Start launching
+              Go to Launch Studio
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -278,8 +282,8 @@ export function CheckoutClient({
           {planName} package
         </h1>
         <p className="text-sm text-base-content/55">
-          {plan === "TWO_MONTH" ? "60 days of full access." : "One payment, lifetime access."} Pay in SOL
-          from any Solana wallet.
+          {plan === "ONE_MONTH" ? "30 days of full access." : "365 days of full access."} Pay in
+          SOL from any Solana wallet.
         </p>
       </div>
 

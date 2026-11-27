@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/Logo";
-import { PartnerStrip, SolanaMark } from "@/components/brand/PartnerMarks";
+import { SolanaMark } from "@/components/brand/PartnerMarks";
 
 const COLUMNS = [
   {
@@ -14,14 +14,11 @@ const COLUMNS = [
     ],
   },
   {
-    title: "Resources",
+    title: "Company",
     links: [
-      { href: "/docs", label: "User guide" },
       { href: "/reviews", label: "Reviews" },
       { href: "/about", label: "Methodology" },
       { href: "/#how", label: "How it works" },
-      { href: "/#faq", label: "FAQ" },
-      { href: "/#coverage", label: "Coverage" },
     ],
   },
   {
@@ -31,15 +28,6 @@ const COLUMNS = [
       { href: "https://rugcheck.xyz", label: "RugCheck", external: true },
       { href: "https://www.geckoterminal.com", label: "GeckoTerminal", external: true },
       { href: "https://solscan.io", label: "Solscan", external: true },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { href: "/terms#terms", label: "Terms of Service" },
-      { href: "/terms#privacy", label: "Privacy Policy" },
-      { href: "/terms#risk", label: "Risk notice" },
-      { href: "/about", label: "Methodology" },
     ],
   },
 ];
@@ -52,8 +40,8 @@ export function Footer() {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-[12.5px] leading-relaxed text-base-content/45">
-              Launch Solana memecoins on a bonding curve where the liquidity reserve is owned by
-              the program. No LP token, no withdraw function, no exit for the creator.
+              Launch memecoins on a bonding curve, manage creator-owned liquidity, and keep every
+              authority in your own hands.
             </p>
             <div className="mt-5 flex items-center gap-2">
               <span className="badge badge-outline badge-sm gap-1.5 border-base-300 text-base-content/60">
@@ -64,7 +52,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="footer sm:footer-horizontal grid-cols-2 gap-6 sm:gap-8 md:grid-cols-4">
+          <div className="footer sm:footer-horizontal grid-cols-2 gap-6 sm:gap-8 md:grid-cols-3">
             {COLUMNS.map((column) => (
               <nav key={column.title}>
                 <h6 className="footer-title text-[11px] uppercase tracking-[0.14em] text-base-content/40">
@@ -97,12 +85,9 @@ export function Footer() {
         </div>
 
         <div className="mt-12 border-t border-base-300 pt-7">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-base-content/30">
-            Exchange partners
+          <p className="text-[12.5px] leading-relaxed text-base-content/45">
+            Every token launched can be traded on every memecoin trading terminal.
           </p>
-          <div className="mt-4">
-            <PartnerStrip labels />
-          </div>
         </div>
 
         <div className="mt-8 border-t border-base-300 pt-6">
@@ -110,12 +95,12 @@ export function Footer() {
             <span className="text-base-content/55">Risk notice:</span> memecoins are highly
             volatile and most go to zero. Nothing here is financial, investment or trading advice.
             Figures from DexScreener, GeckoTerminal and RugCheck are third-party data and may be
-            delayed or wrong. Launching a token does not make it valuable, and selling into a thin
-            curve will move the price against you.
+            delayed or wrong. Launching a token does not make it valuable, and creator-owned
+            liquidity can be withdrawn.
           </p>
           <div className="mt-4 flex flex-col gap-2 text-[11px] text-base-content/30 sm:flex-row sm:items-center sm:justify-between">
             <p>© 2026 rugpulltool. Not affiliated with pump.fun, bonk.fun or Solana Labs.</p>
-            <p>Built on Solana · Verify every contract yourself.</p>
+            <p>Verify every contract yourself.</p>
           </div>
         </div>
       </div>

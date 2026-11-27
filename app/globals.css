@@ -100,6 +100,58 @@
   background-size: 56px 56px;
 }
 
+/* ------------------------------------------------------------------ */
+/* Compact wallet connect button.                                      */
+/* The wallet-adapter stylesheet is unlayered, so its 48px height and   */
+/* 24px padding override Tailwind utilities. These selectors carry     */
+/* higher specificity so the navbar button stays compact and pill      */
+/* shaped. Only the desktop trigger opts in via `.rpt-wallet-connect`. */
+/* ------------------------------------------------------------------ */
+.wallet-adapter-button.rpt-wallet-connect {
+  height: 2rem;
+  min-height: 0;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background-color: var(--color-primary);
+  color: var(--color-primary-content);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  gap: 0.375rem;
+  max-width: 10rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.wallet-adapter-button.rpt-wallet-connect:not([disabled]):hover {
+  background-color: color-mix(in oklab, var(--color-primary) 86%, white);
+  box-shadow: 0 2px 10px rgb(255 43 43 / 0.25);
+}
+
+.wallet-adapter-button.rpt-wallet-connect:not([disabled]):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--color-primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.wallet-adapter-button.rpt-wallet-connect[disabled] {
+  background-color: var(--color-base-300);
+  color: var(--color-base-content);
+  opacity: 0.7;
+}
+
+.wallet-adapter-button.rpt-wallet-connect .wallet-adapter-button-start-icon,
+.wallet-adapter-button.rpt-wallet-connect .wallet-adapter-button-end-icon,
+.wallet-adapter-button.rpt-wallet-connect .wallet-adapter-button-start-icon img,
+.wallet-adapter-button.rpt-wallet-connect .wallet-adapter-button-end-icon img {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0;
+}
+
 @utility text-balance-tight {
   text-wrap: balance;
   letter-spacing: -0.03em;

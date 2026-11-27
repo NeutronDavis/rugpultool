@@ -16,7 +16,7 @@ export default function AboutPage() {
       {/* Back button */}
       <div>
         <Link
-          href="/"
+          href="/dashboard"
           className="btn btn-ghost btn-xs gap-1.5 border border-base-300 text-base-content/70"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
@@ -31,21 +31,23 @@ export default function AboutPage() {
           <span>Architecture & Heuristics</span>
         </div>
         <h1 className="text-2xl sm:text-4xl font-extrabold text-base-content tracking-tight">
-          About RugPullTool
+          About Rugpulltool
         </h1>
         <p className="text-sm sm:text-base text-base-content/60 mt-2 leading-relaxed">
-          RugPullTool is a serverless, database-free threat intelligence radar for the Solana, BNB and Robinhood meme coin ecosystem. It scans newly deployed liquidity pools and applies deterministic risk classification heuristics in real time.
+          Rugpulltool is a threat intelligence radar for the Solana, BNB and Robinhood meme coin ecosystem. It scans newly deployed liquidity pools and applies deterministic risk classification heuristics in real time.
         </p>
       </div>
 
-      {/* Legal & Safety Copy Banner */}
+      {/* Launch disclosure */}
       <div className="alert alert-warning alert-soft text-xs space-y-2 p-4 sm:p-5">
         <div className="flex items-center gap-2 font-bold text-sm">
           <AlertTriangle className="w-5 h-5 text-warning shrink-0" />
-          <span>Important Legal & Safety Disclaimer</span>
+          <span>Launch Studio disclosure</span>
         </div>
         <p className="text-xs text-base-content/70 leading-relaxed">
-          All data displayed across SolRugWatch is automatically compiled from third-party APIs (DexScreener, GeckoTerminal, and RugCheck) and does not constitute financial, investment, legal, or trading advice. Classifications and badges are <strong className="underline">&quot;Flagged by RugCheck data&quot;</strong> and are heuristic indicators, not accusations of illegal conduct or intentional fraud. SolRugWatch never states that any specific project is a scam.
+          Liquidity on a launch is creator-owned through LP tokens and can be withdrawn. Mint and
+          freeze authorities remain in the creator&apos;s hands. The Launch Studio pre-flight panel
+          shows the dev buy and estimated cost before you sign.
         </p>
       </div>
 
@@ -149,7 +151,8 @@ export default function AboutPage() {
         </h2>
         <div className="card card-border bg-base-200/50 p-4 sm:p-5 text-xs text-base-content/60 leading-relaxed space-y-3">
           <p>
-            SolRugWatch runs entirely without a database or ORM. All telemetry is aggregated server-side via Next.js App Router API handlers.
+            The radar pipeline runs without a database. All telemetry is aggregated server-side
+            via Next.js App Router API handlers; MySQL is used only for accounts and billing.
           </p>
           <ul className="list-disc list-inside space-y-1 text-base-content/75">
             <li>

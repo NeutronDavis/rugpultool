@@ -22,6 +22,7 @@ export async function GET(
     return NextResponse.json({
       user: {
         id: user.id,
+        username: user.username,
         email: user.email,
         name: user.name,
         image: user.image,
@@ -33,6 +34,7 @@ export async function GET(
         disabledReason: user.disabledReason,
         createdAt: user.createdAt.toISOString(),
         hasPassword: Boolean(user.passwordHash),
+        hasLicenseKey: Boolean(user.licenseKeyHash),
       },
       payments: payments.map((payment) => ({
         id: payment.id,
@@ -52,7 +54,7 @@ export async function GET(
   }
 }
 
-/** DELETE /api/admin/users/[id] — permanent delete, confirmed by email. */
+/** DELETE /api/admin/users/[id] — permanent delete, confirmed by username. */
 export async function DELETE(
   req: Request,
   { params }: { params: { id: string } }
@@ -60,7 +62,7 @@ export async function DELETE(
   try {
     const admin = await requireAdmin();
 
-    let body: { confirmEmail?: string };
+    let body: { confirmUsername?: string };
     try {
       body = await req.json();
     } catch {
@@ -70,7 +72,7 @@ export async function DELETE(
     const result = await deleteUser({
       admin,
       userId: params.id,
-      confirmEmail: body.confirmEmail ?? "",
+      confirmUsername: body.confirmUsername ?? "",
     });
 
     return NextResponse.json(result);

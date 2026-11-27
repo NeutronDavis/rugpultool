@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 
-import { requireAdmin, resetUserPassword } from "@/lib/admin";
+import { requireAdmin, resetLicenseKey } from "@/lib/admin";
 import { adminErrorResponse } from "@/lib/admin-http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** POST /api/admin/users/[id]/password { password? } */
+/** POST /api/admin/users/[id]/license-key { licenseKey? } */
 export async function POST(
   req: Request,
   { params }: { params: { id: string } }
@@ -14,17 +14,17 @@ export async function POST(
   try {
     const admin = await requireAdmin();
 
-    let body: { password?: string };
+    let body: { licenseKey?: string };
     try {
       body = await req.json();
     } catch {
       return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
     }
 
-    const result = await resetUserPassword({
+    const result = await resetLicenseKey({
       admin,
       userId: params.id,
-      password: body.password,
+      licenseKey: body.licenseKey,
     });
 
     return NextResponse.json(result);

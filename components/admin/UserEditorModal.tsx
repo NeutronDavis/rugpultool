@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
-import { isLivePlan, TWO_MONTH_DURATION_DAYS } from "@/lib/plans";
+import { isLivePlan, planDurationDays } from "@/lib/plans";
 import {
   PlanBadge,
   RoleBadge,
@@ -17,11 +17,11 @@ import type {
 
 const DAY_MS = 86_400_000;
 
-function extendDate(expiry: string | null) {
+function extendDate(expiry: string | null, days: number) {
   const now = new Date();
   const current = expiry ? new Date(expiry) : null;
   const base = current && current.getTime() > now.getTime() ? current : now;
-  return new Date(base.getTime() + TWO_MONTH_DURATION_DAYS * DAY_MS);
+  return new Date(base.getTime() + days * DAY_MS);
 }
 
 function toLocalInputValue(date: Date) {
@@ -49,35 +49,42 @@ export function UserEditorModal({
   const [detail, setDetail] = useState<AdminUserDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(true);
   const [current, setCurrent] = useState({
+    username: user.username,
     plan: user.plan,
     planExpiresAt: user.planExpiresAt,
     disabled: user.disabled,
     disabledAt: user.disabledAt,
     disabledReason: user.disabledReason,
-    hasPassword: user.hasPassword,
+    hasLicenseKey: user.hasLicenseKey,
   });
   const [plan, setPlan] = useState<AdminPlan>(user.plan);
   const [expiryMode, setExpiryMode] = useState<"extend" | "custom">("extend");
   const [customExpiry, setCustomExpiry] = useState(() =>
     toLocalInputValue(
-      user.planExpiresAt ? new Date(user.planExpiresAt) : extendDate(null)
+      user.planExpiresAt
+        ? new Date(user.planExpiresAt)
+        : extendDate(null, planDurationDays(user.plan === "FREE" ? "ONE_MONTH" : user.plan))
     )
   );
   const [note, setNote] = useState("");
-  const [passwordInput, setPasswordInput] = useState("");
-  const [generatedPassword, setGeneratedPassword] = useState<string | null>(
+  const [usernameInput, setUsernameInput] = useState(user.username ?? "");
+  const [licenseKeyInput, setLicenseKeyInput] = useState("");
+  const [generatedLicenseKey, setGeneratedLicenseKey] = useState<string | null>(
     null
   );
   const [statusReason, setStatusReason] = useState("");
-  const [confirmEmail, setConfirmEmail] = useState("");
+  const [confirmUsername, setConfirmUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [savingPlan, setSavingPlan] = useState(false);
-  const [resettingPassword, setResettingPassword] = useState(false);
+  const [savingUsername, setSavingUsername] = useState(false);
+  const [resettingKey, setResettingKey] = useState(false);
   const [togglingStatus, setTogglingStatus] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const isSelf = user.id === adminId;
+  const confirmTarget = user.username ?? user.email ?? user.id;
+  const durationDays = plan === "FREE" ? 0 : planDurationDays(plan);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,30 +115,37 @@ export function UserEditorModal({
   useEffect(() => {
     if (!detail) return;
     setCurrent({
+      username: detail.user.username,
       plan: detail.user.plan,
       planExpiresAt: detail.user.planExpiresAt,
       disabled: detail.user.disabled,
       disabledAt: detail.user.disabledAt,
       disabledReason: detail.user.disabledReason,
-      hasPassword: detail.user.hasPassword,
+      hasLicenseKey: detail.user.hasLicenseKey,
     });
     setPlan(detail.user.plan);
+    setUsernameInput(detail.user.username ?? "");
     setCustomExpiry(
       toLocalInputValue(
         detail.user.planExpiresAt
           ? new Date(detail.user.planExpiresAt)
-          : extendDate(null)
+          : extendDate(
+              null,
+              planDurationDays(
+                detail.user.plan === "FREE" ? "ONE_MONTH" : detail.user.plan
+              )
+            )
       )
     );
   }, [detail]);
 
   const previewExpiry = useMemo(() => {
-    if (plan !== "TWO_MONTH") return null;
-    if (expiryMode === "extend") return extendDate(current.planExpiresAt);
+    if (plan === "FREE") return null;
+    if (expiryMode === "extend") return extendDate(current.planExpiresAt, durationDays);
     if (!customExpiry) return null;
     const date = new Date(customExpiry);
     return Number.isNaN(date.getTime()) ? null : date;
-  }, [plan, expiryMode, customExpiry, current.planExpiresAt]);
+  }, [plan, expiryMode, customExpiry, current.planExpiresAt, durationDays]);
 
   async function handlePlanSubmit(event: FormEvent) {
     event.preventDefault();
@@ -141,10 +155,10 @@ export function UserEditorModal({
 
     try {
       let planExpiresAt: string | null = null;
-      if (plan === "TWO_MONTH") {
+      if (plan !== "FREE") {
         const date =
           expiryMode === "extend"
-            ? extendDate(current.planExpiresAt)
+            ? extendDate(current.planExpiresAt, durationDays)
             : new Date(customExpiry);
         if (Number.isNaN(date.getTime())) {
           throw new Error("Choose a valid expiry date.");
@@ -183,40 +197,67 @@ export function UserEditorModal({
     }
   }
 
-  async function handlePasswordReset(event: FormEvent) {
+  async function handleUsernameSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
     setSuccess(null);
-    setGeneratedPassword(null);
-    setResettingPassword(true);
+    setSavingUsername(true);
 
     try {
-      const res = await fetch(`/api/admin/users/${user.id}/password`, {
+      const res = await fetch(`/api/admin/users/${user.id}/username`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: usernameInput.trim().toLowerCase() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not update the username.");
+
+      setCurrent((prev) => ({ ...prev, username: data.user.username }));
+      onUpdated({ id: user.id, username: data.user.username });
+      setSuccess("Username updated.");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not update the username."
+      );
+    } finally {
+      setSavingUsername(false);
+    }
+  }
+
+  async function handleLicenseKeyReset(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setSuccess(null);
+    setGeneratedLicenseKey(null);
+    setResettingKey(true);
+
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/license-key`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          password: passwordInput.trim() || undefined,
+          licenseKey: licenseKeyInput.trim() || undefined,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not reset the password.");
+      if (!res.ok) throw new Error(data.error ?? "Could not reset the license key.");
 
       if (data.generated) {
-        setGeneratedPassword(data.password);
-        setSuccess("Password reset. Copy the generated password now.");
+        setGeneratedLicenseKey(data.licenseKey);
+        setSuccess("License key reset. Copy the generated key now.");
       } else {
-        setSuccess("Password updated.");
+        setSuccess("License key updated.");
       }
 
-      setPasswordInput("");
-      setCurrent((prev) => ({ ...prev, hasPassword: true }));
-      onUpdated({ id: user.id, hasPassword: true });
+      setLicenseKeyInput("");
+      setCurrent((prev) => ({ ...prev, hasLicenseKey: true }));
+      onUpdated({ id: user.id, hasLicenseKey: true });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not reset the password."
+        err instanceof Error ? err.message : "Could not reset the license key."
       );
     } finally {
-      setResettingPassword(false);
+      setResettingKey(false);
     }
   }
 
@@ -274,7 +315,7 @@ export function UserEditorModal({
       const res = await fetch(`/api/admin/users/${user.id}`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmEmail }),
+        body: JSON.stringify({ confirmUsername }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not delete the user.");
@@ -294,14 +335,17 @@ export function UserEditorModal({
         <div className="flex items-start justify-between gap-4 border-b border-base-300 p-4 sm:p-5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-lg font-semibold">{user.email}</h2>
+              <h2 className="truncate text-lg font-semibold">
+                {current.username ?? user.email ?? "Unnamed user"}
+              </h2>
               <RoleBadge role={user.role} />
+              <PlanBadge plan={current.plan} />
               {current.disabled ? (
                 <span className="badge badge-error badge-sm">Disabled</span>
               ) : null}
             </div>
             <p className="mt-1 text-xs text-base-content/45">
-              {user.name ?? "No name"} · Joined {user.createdAtLabel}
+              {user.email ?? "No email"} · Joined {user.createdAtLabel}
             </p>
           </div>
           <button
@@ -328,6 +372,101 @@ export function UserEditorModal({
 
           <section className="space-y-3">
             <div>
+              <h3 className="text-sm font-semibold">Credentials</h3>
+              <p className="text-xs text-base-content/45">
+                Users sign in with their username and license key. The key is
+                stored as a bcrypt hash and is only shown once when generated.
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleUsernameSubmit}
+              className="flex flex-col gap-2 sm:flex-row sm:items-end"
+            >
+              <label className="block flex-1">
+                <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
+                  Username
+                </span>
+                <input
+                  className="input input-bordered input-sm w-full"
+                  value={usernameInput}
+                  onChange={(event) => setUsernameInput(event.target.value)}
+                  placeholder="username"
+                />
+              </label>
+              <button
+                type="submit"
+                className="btn btn-outline btn-sm"
+                disabled={savingUsername}
+              >
+                {savingUsername ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : null}
+                Save username
+              </button>
+            </form>
+
+            <form
+              onSubmit={handleLicenseKeyReset}
+              className="flex flex-col gap-2 sm:flex-row sm:items-end"
+            >
+              <label className="block flex-1">
+                <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
+                  New license key (blank = auto-generate)
+                </span>
+                <input
+                  type="text"
+                  autoComplete="new-password"
+                  className="input input-bordered input-sm w-full"
+                  value={licenseKeyInput}
+                  onChange={(event) => setLicenseKeyInput(event.target.value)}
+                  placeholder="Leave blank to generate"
+                />
+              </label>
+              <button
+                type="submit"
+                className="btn btn-outline btn-sm"
+                disabled={resettingKey}
+              >
+                {resettingKey ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : null}
+                Reset key
+              </button>
+            </form>
+
+            {generatedLicenseKey ? (
+              <div className="alert alert-warning items-start text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium">
+                    Copy this license key now. It will not be shown again.
+                  </p>
+                  <code className="mt-1 block break-all rounded bg-base-100/60 px-2 py-1 font-mono text-sm">
+                    {generatedLicenseKey}
+                  </code>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-xs"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(generatedLicenseKey);
+                  }}
+                >
+                  Copy
+                </button>
+              </div>
+            ) : null}
+
+            {!current.hasLicenseKey ? (
+              <p className="text-[11px] text-warning">
+                This account has no license key yet. Generate one before the user
+                tries to sign in.
+              </p>
+            ) : null}
+          </section>
+
+          <section className="space-y-3">
+            <div>
               <h3 className="text-sm font-semibold">Subscription</h3>
               <p className="text-xs text-base-content/45">
                 Admin overrides apply on the user&apos;s next session read.
@@ -348,12 +487,12 @@ export function UserEditorModal({
                     }
                   >
                     <option value="FREE">Free</option>
-                    <option value="TWO_MONTH">2-Month</option>
-                    <option value="LIFETIME">Lifetime</option>
+                    <option value="ONE_MONTH">1-Month (30 days)</option>
+                    <option value="ONE_YEAR">1-Year (365 days)</option>
                   </select>
                 </label>
 
-                {plan === "TWO_MONTH" ? (
+                {plan !== "FREE" ? (
                   <div>
                     <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
                       Expiry mode
@@ -368,7 +507,7 @@ export function UserEditorModal({
                         }`}
                         onClick={() => setExpiryMode("extend")}
                       >
-                        Extend 60 days
+                        Extend {durationDays} days
                       </button>
                       <button
                         type="button"
@@ -386,7 +525,7 @@ export function UserEditorModal({
                 ) : null}
               </div>
 
-              {plan === "TWO_MONTH" && expiryMode === "custom" ? (
+              {plan !== "FREE" && expiryMode === "custom" ? (
                 <label className="block">
                   <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
                     Custom expiry (local time)
@@ -400,7 +539,7 @@ export function UserEditorModal({
                 </label>
               ) : null}
 
-              {plan === "TWO_MONTH" ? (
+              {plan !== "FREE" ? (
                 <p className="text-[11px] text-base-content/45">
                   New expiry:{" "}
                   <span className="font-medium text-base-content/70">
@@ -409,17 +548,11 @@ export function UserEditorModal({
                       : "Pick a valid date"}
                   </span>
                 </p>
-              ) : null}
-              {plan === "LIFETIME" ? (
-                <p className="text-[11px] text-base-content/45">
-                  Lifetime access never expires.
-                </p>
-              ) : null}
-              {plan === "FREE" ? (
+              ) : (
                 <p className="text-[11px] text-base-content/45">
                   Free clears the expiry and revokes paid access.
                 </p>
-              ) : null}
+              )}
 
               <label className="block">
                 <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
@@ -523,68 +656,6 @@ export function UserEditorModal({
             ) : null}
           </section>
 
-          <section className="space-y-3">
-            <div>
-              <h3 className="text-sm font-semibold">Password</h3>
-              <p className="text-xs text-base-content/45">
-                {current.hasPassword
-                  ? "Reset the credentials password. The current password stops working immediately."
-                  : "This account has no password (Google sign-in). Setting one also enables email sign-in."}
-              </p>
-            </div>
-
-            <form
-              onSubmit={handlePasswordReset}
-              className="flex flex-col gap-2 sm:flex-row sm:items-end"
-            >
-              <label className="block flex-1">
-                <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
-                  New password (blank = auto-generate)
-                </span>
-                <input
-                  type="text"
-                  autoComplete="new-password"
-                  className="input input-bordered input-sm w-full"
-                  value={passwordInput}
-                  onChange={(event) => setPasswordInput(event.target.value)}
-                  placeholder="Leave blank to generate"
-                />
-              </label>
-              <button
-                type="submit"
-                className="btn btn-outline btn-sm"
-                disabled={resettingPassword}
-              >
-                {resettingPassword ? (
-                  <span className="loading loading-spinner loading-xs" />
-                ) : null}
-                Reset password
-              </button>
-            </form>
-
-            {generatedPassword ? (
-              <div className="alert alert-warning items-start text-sm">
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium">
-                    Copy this password now. It will not be shown again.
-                  </p>
-                  <code className="mt-1 block break-all rounded bg-base-100/60 px-2 py-1 font-mono text-sm">
-                    {generatedPassword}
-                  </code>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-xs"
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(generatedPassword);
-                  }}
-                >
-                  Copy
-                </button>
-              </div>
-            ) : null}
-          </section>
-
           <section className="space-y-3 rounded-xl border border-error/30 bg-error/5 p-3.5 sm:p-4">
             <div>
               <h3 className="text-sm font-semibold text-error">Danger zone</h3>
@@ -635,16 +706,16 @@ export function UserEditorModal({
               <p className="text-xs text-base-content/50">
                 Permanently delete this user and cascade their payments. Type{" "}
                 <span className="font-mono text-base-content/80">
-                  {user.email}
+                  {confirmTarget}
                 </span>{" "}
                 to confirm.
               </p>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-end">
                 <input
                   className="input input-bordered input-sm w-full flex-1"
-                  value={confirmEmail}
-                  onChange={(event) => setConfirmEmail(event.target.value)}
-                  placeholder={user.email}
+                  value={confirmUsername}
+                  onChange={(event) => setConfirmUsername(event.target.value)}
+                  placeholder={confirmTarget}
                 />
                 <button
                   type="button"
@@ -652,8 +723,8 @@ export function UserEditorModal({
                   disabled={
                     isSelf ||
                     deleting ||
-                    confirmEmail.trim().toLowerCase() !==
-                      user.email.toLowerCase()
+                    confirmUsername.trim().toLowerCase() !==
+                      confirmTarget.toLowerCase()
                   }
                   onClick={handleDelete}
                 >

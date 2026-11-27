@@ -1,63 +1,41 @@
 # Auth, Database & Subscription Guide
 
-This document covers the three operational pieces added to SolRugWatch:
+This document covers the three operational pieces of rugpulltool:
 
-1. Google sign-in / sign-up
+1. Username + license-key sign-in and referral access requests
 2. Database publishing + seed data
 3. A subscription strategy that fits the existing `Plan` model
 
 ---
 
-## 1. Google sign-in / sign-up
+## 1. Username + license-key sign-in
 
 The code is **already implemented**:
 
-- `lib/auth.ts` registers the Google provider when both env vars exist.
-- `app/(shell)/login/page.tsx` passes `googleEnabled` to the form.
-- `components/auth/AuthForm.tsx` shows **Continue with Google** only when configured.
-- The `signIn` callback upserts the Google user into `users`, so a Google sign-up
-  and a Google sign-in are the same flow.
+- `lib/auth.ts` registers a single `CredentialsProvider` with `username` and
+  `licenseKey`. Google OAuth and email/password login are removed.
+- Usernames are normalized to lowercase and looked up in `users.username`.
+- `users.licenseKeyHash` stores a bcrypt hash of the key; plaintext keys are
+  shown once in `/admin` when an account is created or reset.
+- `components/auth/AuthForm.tsx` has **Sign in** and **Request access** tabs.
 
-You only need Google Cloud credentials.
+### Provisioning flow
 
-### Step-by-step
-
-1. Go to [https://console.cloud.google.com/](https://console.cloud.google.com/) and create (or select) a project.
-2. **APIs & Services → OAuth consent screen**
-
-   - User type: **External**
-   - App name, support email, developer email
-   - Scopes: `openid`, `email`, `profile` (the defaults)
-   - While in *Testing*, add each tester under **Test users**.
-   - Publish the app before real users sign in.
-3. **APIs & Services → Credentials → Create credentials → OAuth client ID**
-
-   - Application type: **Web application**
-   - Name: `SolRugWatch`
-   - **Authorised JavaScript origins**
-     - `http://localhost:3001`
-     - `https://your-production-domain.com`
-   - **Authorised redirect URIs**
-     - `http://localhost:3001/api/auth/callback/google`
-     - `https://your-production-domain.com/api/auth/callback/google`
-4. Copy the **Client ID** and **Client secret** into `.env.local`:
-
-   ```env
-   GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
-   GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxxxxxxxxxx
-   ```
-5. Restart `npm run dev`. The Google button appears on `/login`.
+1. A visitor submits the **Request access** tab.
+2. `POST /api/auth/referral` stores the referral in `referral_requests`.
+3. The browser opens `https://t.me/Rugpulltooldev` so the visitor can message
+   the team.
+4. An admin opens `/admin`, provisions a username + plan, and copies the
+   generated license key once.
+5. The user signs in with that username and key.
 
 ### Production checklist
 
-- Set the same two variables in your host (Vercel → Project → Settings → Environment Variables).
 - Set `NEXTAUTH_URL` to the exact public origin, e.g. `https://your-domain.com`.
 - Keep `NEXTAUTH_SECRET` stable — changing it logs everyone out.
-- Add the production redirect URI in Google Cloud **before** deploying.
-
-> `allowDangerousEmailAccountLinking: true` is already set. That lets a user who
-> signed up with email/password later use Google with the same address and land on
-> the same account. Only keep this if you trust Google's verified email claim.
+- Apply `prisma/manual-migrations/2026-11-27-license-key-auth.sql` before
+  deploying the new Prisma client to an existing database.
+- Generate license keys in `/admin`; never send them over a public channel.
 
 ---
 
@@ -69,12 +47,13 @@ You only need Google Cloud credentials.
 
 | Table                   | Purpose                                                                  |
 | ----------------------- | ------------------------------------------------------------------------ |
-| `users`               | App account + `plan` / `planExpiresAt`, `role`, `disabled` flags |
-| `accounts`            | NextAuth OAuth provider links                                            |
+| `users`               | Account, `username`, `licenseKeyHash`, `plan` / `planExpiresAt`, `role`, `disabled` |
+| `accounts`            | Legacy NextAuth provider links                                           |
 | `sessions`            | NextAuth session rows (unused while JWT strategy is on)                  |
-| `verification_tokens` | Email verification tokens                                                |
+| `verification_tokens` | Email verification tokens (legacy)                                       |
 | `payments`            | Solana Pay intents and confirmed signatures                              |
 | `reviews`             | Public testimonials                                                      |
+| `referral_requests`   | Access requests captured from the sign-up tab                            |
 | `admin_audit`         | Append-only admin action history                                         |
 
 > Aiven enforces `sql_require_primary_key=ON`, so `verification_tokens` uses a
@@ -99,19 +78,19 @@ want an auditable history, switch to `prisma migrate dev` and commit the
 
 `prisma/seed.mjs` is idempotent (upserts) and covers every table. It creates:
 
-| Email                       | Password          | Plan      | Expiry                |
-| --------------------------- | ----------------- | --------- | --------------------- |
-| `demo@rugpulltool`        | `Demo1234!`     | LIFETIME  | lifetime              |
-| `free@rugpulltool`        | `Free1234!`     | FREE      | —                    |
-| `twomonth@rugpulltool`    | `Twomonth1234!` | TWO_MONTH | +60 days              |
-| `lifetime@rugpulltool`    | `Lifetime1234!` | LIFETIME  | lifetime              |
-| `google.user@rugpulltool` | *(Google only)* | FREE      | —                    |
-| `admin@rugpulltool`       | `Admin1234!`    | LIFETIME  | lifetime (ADMIN role) |
+| Username   | License key              | Plan      | Expiry                |
+| ---------- | ------------------------ | --------- | --------------------- |
+| `demo`     | `DEMO-LICENSE-KEY-2026`  | ONE_YEAR  | +365 days             |
+| `free`     | `FREE-LICENSE-KEY-2026`  | FREE      | —                     |
+| `onemonth` | `MONTH-LICENSE-KEY-2026` | ONE_MONTH | +30 days              |
+| `oneyear`  | `YEAR-LICENSE-KEY-2026`  | ONE_YEAR  | +365 days             |
+| `legacy`   | `LEGACY-LICENSE-KEY-2026`| FREE      | —                     |
+| `admin`    | `ADMIN-LICENSE-KEY-2026` | ONE_YEAR  | +365 days (ADMIN role)|
 
-It also inserts one `accounts` row (Google), one `sessions` row, and one
-`verification_tokens` row.
+It also inserts one `accounts` row (legacy), one `sessions` row, one
+`verification_tokens` row, and sample `referral_requests`.
 
-**Change these passwords before exposing the deployment publicly.**
+**Change these license keys before exposing the deployment publicly.**
 
 ---
 
@@ -119,8 +98,9 @@ It also inserts one `accounts` row (Google), one `sessions` row, and one
 
 ### What already exists
 
-- `Plan` enum: `FREE`, `TWO_MONTH`, `LIFETIME`.
-- `User.plan` + `User.planExpiresAt` (null = lifetime).
+- `Plan` enum: `FREE`, `ONE_MONTH`, `ONE_YEAR`.
+- `User.plan` + `User.planExpiresAt` (both paid plans are time-boxed).
+- Sign-in is `username` + `licenseKey`; Google OAuth and email/password are removed.
 - JWT session carries `plan` and computed `entitled`.
 - Server gates: `/launch` page, `/api/launch`, `/portfolio`.
 - `lib/plans.ts` is the single source of pricing.
@@ -136,7 +116,7 @@ This avoids card processors, chargebacks, and fiat conversion.
 The full flow is live:
 
 1. The landing pricing cards (`/#pricing`) link to
-   `/checkout?plan=two_month` (or `?plan=lifetime`). Unauthenticated visitors
+   `/checkout?plan=one_month` (or `?plan=one_year`). Unauthenticated visitors
    are redirected to `/login?plan=…` and returned to checkout after sign-in.
    The `Paywall` links to checkout the same way.
 2. The checkout page calls `POST /api/billing/checkout`, which converts the
@@ -182,7 +162,7 @@ in env vars. The server only needs the address to verify transfers.
 - A transaction signature can only be claimed once (`signature` is unique).
 - Amount and recipient come from the database intent, never from the client.
 - A live higher tier is never silently downgraded by buying a lower one.
-- `TWO_MONTH` purchases extend the existing expiry by 60 days.
+- Renewing the same plan extends the existing expiry by 30 or 365 days.
 - Payment intents expire after 20 minutes.
 
 **Phase 2 — automatic renewal**
@@ -205,8 +185,8 @@ flow as a parallel option.
 | Tier      | Price         | Access                                | Best for         |
 | --------- | ------------- | ------------------------------------- | ---------------- |
 | FREE      | 0             | Risk radar, read-only dashboard       | Acquisition      |
-| TWO_MONTH | $350 in SOL   | 60 days of launch + position controls | One-off launches |
-| LIFETIME  | $2,000 in SOL | Lifetime launch + position controls   | Repeat launchers |
+| ONE_MONTH | $350 in SOL   | 30 days of launch + position controls | One-off launches |
+| ONE_YEAR  | $2,000 in SOL | 365 days of launch + position controls| Repeat launchers |
 
 Keep **FREE read-only** so the radar remains a funnel. Gate only value actions
 (launching, position management, promotion) — which is already how the app works.
@@ -214,7 +194,7 @@ Keep **FREE read-only** so the radar remains a funnel. Gate only value actions
 ### Entitlement rules (keep server-side)
 
 ```ts
-entitled = plan !== "FREE" && (planExpiresAt == null || planExpiresAt > now)
+entitled = plan !== "FREE" && planExpiresAt != null && planExpiresAt > now
 ```
 
 Re-check this in every paid API route, not only in the page. `/api/launch`
@@ -243,38 +223,43 @@ the role server-side.
 
 - `Role` enum: `USER`, `ADMIN`; `User.role` defaults to `USER`.
 - `User.disabled`, `disabledAt`, `disabledReason` block sign-in and paid access.
-- The seeded admin is `admin@rugpulltool` / `Admin1234!` (LIFETIME).
+- The seeded admin is `admin` / `ADMIN-LICENSE-KEY-2026` (ONE_YEAR).
 - To promote another user:
 
   ```sql
-  UPDATE users SET role = 'ADMIN' WHERE email = 'person@example.com';
+  UPDATE users SET role = 'ADMIN' WHERE username = 'person';
   ```
 - Role changes take effect on the user's next session read (the JWT callback
   re-queries the database).
 
 ### What admins can do
 
-- **Search/filter users** by email or name, plan (`FREE`, `TWO_MONTH`,
-  `LIFETIME`, `EXPIRED`), and account status (`ACTIVE`, `DISABLED`).
-- **Override the plan** — `FREE`, `TWO_MONTH`, or `LIFETIME`. For `TWO_MONTH`,
-  choose **Extend 60 days** or a custom expiry date. Overrides bypass
+- **Provision accounts** — click **New user** on `/admin`, then enter a
+  username plus optional email/name, plan (1-Month, 1-Year, or Free), and an
+  optional term end; the generated license key is shown once for sending over
+  Telegram.
+- **Search/filter users** by username, email or name, plan (`FREE`,
+  `ONE_MONTH`, `ONE_YEAR`, `EXPIRED`), and account status (`ACTIVE`, `DISABLED`).
+- **Override the plan** — `FREE`, `ONE_MONTH`, or `ONE_YEAR`. Choose
+  **Extend 30/365 days** or a custom expiry date. Overrides bypass
   `applyPlanChange` (downgrades are possible) and do **not** create `Payment`
   rows.
 - **View payment history** — the last 10 Solana Pay intents with plan, SOL
   amount, status, and a Solscan link.
-- **Reset a password** — set a custom password or auto-generate one (shown once).
-  Google-only accounts gain email sign-in when a password is set.
-- **Disable/enable an account** — blocks credentials and Google sign-in, clears
-  `entitled`, and revokes API access on the next request. Re-enabling restores
-  the stored plan.
-- **Delete an account** — permanent; requires typing the user's email. Cascades
-  `accounts`, `sessions`, and `payments`; reviews keep their rows with
+- **Manage credentials** — edit the username and generate/reset the license key
+  (shown once).
+- **View access requests** — the latest `referral_requests` from the sign-up tab.
+- **Disable/enable an account** — blocks sign-in, clears `entitled`, and revokes
+  API access on the next request. Re-enabling restores the stored plan.
+- **Delete an account** — permanent; requires typing the user's username.
+  Cascades `accounts`, `sessions`, and `payments`; reviews keep their rows with
   `userId = NULL`. The audit row survives.
 
 ### Audit log
 
-`AdminAudit` records `PLAN_CHANGED`, `PASSWORD_RESET`, `ACCOUNT_DISABLED`,
-`ACCOUNT_ENABLED`, and `ACCOUNT_DELETED` with:
+`AdminAudit` records `PLAN_CHANGED`, `LICENSE_KEY_RESET`, `USERNAME_CHANGED`,
+`ACCOUNT_CREATED`, `ACCOUNT_DISABLED`, `ACCOUNT_ENABLED`, and `ACCOUNT_DELETED`
+with:
 
 - `adminId` / `adminEmail` (actor snapshot)
 - `targetUserId` / `targetEmail` (target snapshot)
