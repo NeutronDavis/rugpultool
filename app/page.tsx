@@ -37,9 +37,7 @@ export default function LandingPage() {
             </h1>
 
             <p className="mt-4 sm:mt-5 max-w-xl text-[15px] sm:text-base leading-relaxed text-base-content/55">
-              Rugpull tool for Solana, BNB and Robinhood chain. Everything you need to launch your
-              memecoin and take your profits and secure your crypto without hassle all in one
-              platform.
+              Every tech needed to launch memecoins, take profits and secure assets without back trace all in one platform.
             </p>
 
             <div className="mt-7 sm:mt-8 flex flex-col gap-3 sm:flex-row">
