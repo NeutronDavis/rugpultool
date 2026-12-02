@@ -28,15 +28,15 @@ export default function LandingPage() {
 
         <div className="relative mx-auto max-w-7xl px-3 py-10 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
           <div className="max-w-3xl">
-            <span className="badge badge-ghost badge-sm text-base-content/40">v1.0</span>
+            {/* <span className="badge badge-ghost badge-sm text-base-content/40">v1.0</span> */}
 
             <h1 className="mt-5 text-3xl font-semibold leading-[1.1] tracking-[-0.035em] text-balance-tight sm:text-5xl lg:text-6xl">
-              Automated memecoin launch
-              <br className="hidden sm:block" />{" "}
-              <span className="text-primary">and control tool</span>.
+              Automated memecoin launch and control tool
+              {/* <br className="hidden sm:block" />{" "}
+              <span className="text-primary"></span>. */}
             </h1>
 
-            <p className="mt-4 sm:mt-5 max-w-xl text-sm sm:text-[15px] leading-relaxed text-base-content/55">
+            <p className="mt-4 sm:mt-5 max-w-xl text-[15px] sm:text-base leading-relaxed text-base-content/55">
               Rugpull tool for Solana, BNB and Robinhood chain. Everything you need to launch your
               memecoin and take your profits and secure your crypto without hassle all in one
               platform.
@@ -47,14 +47,11 @@ export default function LandingPage() {
                 Get access
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="#pricing" className="btn btn-ghost w-full sm:w-auto">
-                View plans
-              </Link>
             </div>
 
-            <p className="mt-4 text-[11px] text-base-content/35">
+            {/* <p className="mt-4 text-xs text-base-content/35">
               Radar free forever · No launch fee · No cut of creator revenue
-            </p>
+            </p> */}
           </div>
         </div>
       </section>

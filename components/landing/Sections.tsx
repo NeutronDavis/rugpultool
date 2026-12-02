@@ -31,14 +31,14 @@ function SectionHead({
   return (
     <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
-        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-base-content/40">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-base-content/40">
           {eyebrow}
         </p>
-        <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-balance-tight">
+        <h2 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-balance-tight">
           {title}
         </h2>
         {copy && (
-          <p className="mt-3 text-sm leading-relaxed text-base-content/55">{copy}</p>
+          <p className="mt-3 text-[15px] sm:text-base leading-relaxed text-base-content/55">{copy}</p>
         )}
       </div>
       {action}
@@ -48,7 +48,7 @@ function SectionHead({
 
 function CheckRow({ children }: { children: React.ReactNode }) {
   return (
-    <li className="flex items-start gap-2.5 text-[13px] leading-relaxed text-base-content/65">
+    <li className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-base-content/65">
       <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15">
         <Check className="h-2.5 w-2.5 text-primary" strokeWidth={3} />
       </span>
@@ -77,9 +77,9 @@ export function FeatureGrid() {
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10">
                 <Zap className="h-4 w-4 text-primary" />
               </span>
-              <h3 className="card-title text-base">Launch studio</h3>
+              <h3 className="card-title text-lg">Launch studio</h3>
             </div>
-            <p className="text-[13px] leading-relaxed text-base-content/50">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-base-content/50">
               Configure, pin, sign, live — in a single transaction. No dashboard, no devnet
               roulette, no twenty-step setup.
             </p>
@@ -89,7 +89,7 @@ export function FeatureGrid() {
               <CheckRow>Creator-owned LP tokens and creator-held mint/freeze authorities</CheckRow>
               <CheckRow>Pre-flight panel shows your dev buy and cost before you sign</CheckRow>
             </ul>
-            <div className="mt-auto flex items-center justify-between border-t border-base-300 pt-4 text-[11px] text-base-content/40">
+            <div className="mt-auto flex items-center justify-between border-t border-base-300 pt-4 text-xs text-base-content/40">
               <span>Average launch</span>
               <span className="font-mono text-base-content/70">1 signature · ~2s</span>
             </div>
@@ -102,9 +102,9 @@ export function FeatureGrid() {
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10">
                 <LineChart className="h-4 w-4 text-primary" />
               </span>
-              <h3 className="card-title text-base">Position manager</h3>
+              <h3 className="card-title text-lg">Position manager</h3>
             </div>
-            <p className="text-[13px] leading-relaxed text-base-content/50">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-base-content/50">
               Every balance in the connected wallet, priced from the deepest live pair, with a
               market exit that is as visible as it should be.
             </p>
@@ -114,7 +114,7 @@ export function FeatureGrid() {
               <CheckRow>Slippage and priority fee under your control</CheckRow>
               <CheckRow>Same RPC and signer as the launch flow</CheckRow>
             </ul>
-            <div className="mt-auto space-y-2 border-t border-base-300 pt-4 text-[11px]">
+            <div className="mt-auto space-y-2 border-t border-base-300 pt-4 text-xs">
               <div className="flex justify-between text-base-content/40">
                 <span>Settlement</span>
                 <span className="font-mono text-base-content/70">On-chain, T+0</span>
@@ -186,11 +186,11 @@ export function StackSection() {
                 <span className="grid h-8 w-8 place-items-center rounded-lg border border-base-300 bg-base-100 shrink-0">
                   <Icon className="h-4 w-4 text-base-content/60" />
                 </span>
-                <h3 className="text-sm font-semibold sm:hidden">{title}</h3>
+                <h3 className="text-base font-semibold sm:hidden">{title}</h3>
               </div>
               <div>
-                <h3 className="text-sm font-semibold hidden sm:block">{title}</h3>
-                <p className="mt-1 sm:mt-1.5 max-w-2xl text-[13px] leading-relaxed text-base-content/50">
+                <h3 className="text-base font-semibold hidden sm:block">{title}</h3>
+                <p className="mt-1 sm:mt-1.5 max-w-2xl text-sm sm:text-[15px] leading-relaxed text-base-content/50">
                   {copy}
                 </p>
               </div>
@@ -198,7 +198,7 @@ export function StackSection() {
                 <div className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-tight tabular-nums">
                   {metric}
                 </div>
-                <div className="text-[10px] uppercase tracking-[0.14em] text-base-content/35">
+                <div className="text-[11px] uppercase tracking-[0.14em] text-base-content/35">
                   {unit}
                 </div>
               </div>
@@ -240,14 +240,14 @@ export function HowItWorks() {
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="pt-0.5">
-                <h3 className="text-sm font-medium">{step.title}</h3>
-                <p className="mt-1 text-[13px] leading-relaxed text-base-content/50">{step.copy}</p>
+                <h3 className="text-base font-medium">{step.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-base-content/50">{step.copy}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="mockup-code border border-base-300 bg-black/60 text-[11px] sm:text-[12.5px] max-w-full overflow-x-auto shadow-lg">
+        <div className="mockup-code border border-base-300 bg-black/60 text-xs sm:text-[13px] max-w-full overflow-x-auto shadow-lg">
           <pre data-prefix="$"><code className="text-base-content/50">rugpull launch --venue pump</code></pre>
           <pre data-prefix=">" className="text-success"><code>wallet connected        4xK2…9fQ</code></pre>
           <pre data-prefix=">" className="text-success"><code>image pinned            ipfs://bafy…7m2</code></pre>
@@ -305,9 +305,9 @@ export function Faq() {
         {FAQS.map((item, index) => (
           <div key={item.q} className="collapse collapse-plus rounded-none">
             <input type="radio" name="landing-faq" defaultChecked={index === 0} />
-            <div className="collapse-title px-0 text-sm font-medium">{item.q}</div>
+            <div className="collapse-title px-0 text-base font-medium">{item.q}</div>
             <div className="collapse-content px-0">
-              <p className="pb-3 text-[13px] leading-relaxed text-base-content/55">{item.a}</p>
+              <p className="pb-3 text-sm leading-relaxed text-base-content/55">{item.a}</p>
             </div>
           </div>
         ))}
@@ -349,7 +349,7 @@ export function Compatibility() {
         <div className="mt-8 overflow-x-auto rounded-box border border-base-300">
           <table className="table table-sm">
             <thead>
-              <tr className="border-base-300 text-[11px] uppercase tracking-[0.14em] text-base-content/40">
+              <tr className="border-base-300 text-xs uppercase tracking-[0.14em] text-base-content/40">
                 <th>Platform</th>
                 <th>Integration</th>
                 <th className="text-right">Status</th>
@@ -380,7 +380,7 @@ export function Compatibility() {
           ].map(([value, label]) => (
             <div key={label} className="rounded-box border border-base-300 bg-base-100 p-4">
               <div className="text-2xl font-semibold tabular-nums">{value}</div>
-              <div className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-base-content/35">
+              <div className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-base-content/35">
                 {label}
               </div>
             </div>
@@ -409,7 +409,7 @@ export function ClosingCta() {
             <h2 className="mt-5 text-2xl sm:text-4xl font-semibold tracking-tight text-balance-tight">
               Ready to launch something that can be pulled?
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-base-content/55">
+            <p className="mt-3 text-sm sm:text-base leading-relaxed text-base-content/55">
               Connect a wallet, describe the coin, sign once. The rest is creator-owned and
               controlled.
             </p>
@@ -422,7 +422,7 @@ export function ClosingCta() {
                 View the radar
               </Link>
             </div>
-            <p className="mt-5 text-[12px] text-base-content/45">
+            <p className="mt-5 text-[13px] text-base-content/45">
               Want a done-with-you launch?{" "}
               <a
                 href="https://t.me/Rugpulltooldev"
@@ -434,7 +434,7 @@ export function ClosingCta() {
               </a>
               .
             </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-2 text-[11px] text-base-content/35">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-2 text-xs text-base-content/35">
               <span className="flex items-center gap-1.5">
                 <Lock className="h-3 w-3" /> No custody
               </span>

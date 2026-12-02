@@ -47,9 +47,9 @@ export function LiveSolPrice({ usd, className }: { usd: number; className?: stri
     return (
       <div className={className} aria-live="polite">
         <div className="flex items-baseline justify-center gap-1.5">
-          <span className="text-4xl font-semibold tabular-nums tracking-tight">{usdLabel}</span>
+          <span className="text-5xl font-semibold tabular-nums tracking-tight">{usdLabel}</span>
         </div>
-        <p className="mt-1 text-[11px] text-base-content/35">Live SOL quote unavailable</p>
+        <p className="mt-1 text-xs text-base-content/35">Live SOL quote unavailable</p>
       </div>
     );
   }
@@ -58,12 +58,12 @@ export function LiveSolPrice({ usd, className }: { usd: number; className?: stri
     return (
       <div className={className} aria-live="polite">
         <div className="flex items-baseline justify-center gap-1.5">
-          <span className="text-4xl font-semibold tabular-nums tracking-tight text-base-content/30">
+          <span className="text-5xl font-semibold tabular-nums tracking-tight text-base-content/30">
             —
           </span>
-          <span className="text-sm text-base-content/50">SOL</span>
+          <span className="text-base text-base-content/50">SOL</span>
         </div>
-        <p className="mt-1 text-[11px] text-base-content/35">Fetching live quote…</p>
+        <p className="mt-1 text-xs text-base-content/35">Fetching live quote…</p>
       </div>
     );
   }
@@ -71,12 +71,12 @@ export function LiveSolPrice({ usd, className }: { usd: number; className?: stri
   return (
     <div className={className} aria-live="polite">
       <div className="flex items-baseline justify-center gap-1.5">
-        <span className="text-4xl font-semibold tabular-nums tracking-tight">
+        <span className="text-5xl font-semibold tabular-nums tracking-tight">
           ≈ {(usd / solUsd).toFixed(2)}
         </span>
-        <span className="text-sm text-base-content/50">SOL</span>
+        <span className="text-base text-base-content/50">SOL</span>
       </div>
-      <p className="mt-1 text-[11px] text-base-content/35">{usdLabel} at live rate</p>
+      <p className="mt-1 text-xs text-base-content/35">{usdLabel} at live rate</p>
     </div>
   );
 }

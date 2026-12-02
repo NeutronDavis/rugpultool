@@ -45,18 +45,18 @@ export function RecentlyRuggedTokens() {
   return (
     <section id="rugs" className="border-y border-base-300 bg-base-200/30">
       <div className="mx-auto max-w-7xl px-3 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-balance-tight sm:text-3xl">
+        <h2 className="text-3xl font-semibold tracking-tight text-balance-tight sm:text-4xl">
           Recently Rugpulled Tokens
         </h2>
 
         <div className="mt-6 overflow-hidden rounded-2xl border border-base-300 bg-base-100/60">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-base-content/45">
+            <div className="flex items-center justify-center gap-2 px-4 py-10 text-base text-base-content/45">
               <Loader2 className="h-4 w-4 animate-spin" />
               Loading recent tokens…
             </div>
           ) : tokens.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-base-content/45">
+            <p className="px-4 py-10 text-center text-base text-base-content/45">
               No rugged tokens detected in the latest scan.
             </p>
           ) : (
@@ -75,12 +75,12 @@ export function RecentlyRuggedTokens() {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <span className="truncate text-sm font-medium">{token.name}</span>
-                        <span className="font-mono text-[11px] text-base-content/40">
+                        <span className="truncate text-base font-medium">{token.name}</span>
+                        <span className="font-mono text-xs text-base-content/40">
                           ${token.symbol}
                         </span>
                       </span>
-                      <span className="mt-0.5 block text-[11px] text-base-content/40">
+                      <span className="mt-0.5 block text-xs text-base-content/40">
                         {token.pairCreatedAt ? `${timeAgo(token.pairCreatedAt)} · ` : ""}
                         {formatUsd(token.liquidityUsd)} liquidity
                       </span>

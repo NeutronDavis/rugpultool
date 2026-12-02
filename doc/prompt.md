@@ -102,3 +102,6 @@ Join your liquidity with other traders to deploy a token and split the profits a
 
 
 - why is the button in the subscription plan at the landing page trying to send me to my email app instead of making the user to sign in so the user will pay using the sol pay gateway
+
+- remove the `View Plan` button in the hero section on the landing page 
+- ncrease the f size of the text in the landing page 

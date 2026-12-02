@@ -14,16 +14,16 @@ export function Pricing() {
     <section id="pricing" className="border-y border-base-300 bg-base-200/30">
       <div className="mx-auto max-w-7xl px-3 py-12 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-base-content/40">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-base-content/40">
             Self-serve plans
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-balance-tight sm:text-3xl">
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-balance-tight sm:text-4xl">
             Start with a launch plan
           </h2>
-          <p className="mt-3 text-sm text-base-content/55">
+          <p className="mt-3 text-base text-base-content/55">
             Two plans. Pay in SOL at the live rate.
           </p>
-          <p className="mt-2 text-sm text-primary/80">
+          <p className="mt-2 text-base text-primary/80">
             Unlock launch and position controls.{" "}
             <a
               href="https://t.me/Rugpulltooldev"
@@ -37,8 +37,8 @@ export function Pricing() {
         </div>
 
         <div className="mt-8 flex items-center justify-center gap-3">
-          <span className="text-[11px] text-base-content/40">Display prices in</span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-1.5 text-[11px] font-medium text-primary ring-1 ring-primary/40">
+          <span className="text-xs text-base-content/40">Display prices in</span>
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-1.5 text-xs font-medium text-primary ring-1 ring-primary/40">
             <SolanaMark className="h-3 w-3" />
             Live SOL
           </span>
@@ -63,7 +63,7 @@ export function Pricing() {
               <div className="card-body gap-0 p-6">
                 <div className="text-center">
                   <h3 className="text-lg font-semibold tracking-tight">{plan.name}</h3>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-base-content/35">
+                  <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-base-content/35">
                     {plan.termDays} days
                   </p>
                 </div>
@@ -72,11 +72,11 @@ export function Pricing() {
                   <LiveSolPrice usd={plan.usd} />
                 </div>
 
-                <p className="mt-4 text-center text-[13px] text-base-content/50">{plan.blurb}</p>
+                <p className="mt-4 text-center text-sm text-base-content/50">{plan.blurb}</p>
 
                 <ul className="mt-6 divide-y divide-base-300/60">
                   {plan.features.map((feature) => (
-                    <li key={feature.label} className="flex items-center gap-3 py-2.5 text-[13px]">
+                    <li key={feature.label} className="flex items-center gap-3 py-2.5 text-sm">
                       <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15">
                         <Check className="h-2.5 w-2.5 text-primary" strokeWidth={3} />
                       </span>
@@ -98,7 +98,7 @@ export function Pricing() {
           ))}
         </div>
 
-        <p className="mt-5 text-center text-[11px] text-base-content/30">
+        <p className="mt-5 text-center text-xs text-base-content/30">
           Prices are quoted in SOL from the live rate and locked for 20 minutes at checkout.
           You&apos;ll sign in before paying. Network fees are separate.
         </p>
