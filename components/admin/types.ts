@@ -39,8 +39,16 @@ export type AdminPaymentRow = {
   createdAt: string;
 };
 
+export type AdminWallet = {
+  id: string;
+  balanceCents: number;
+  balanceUsd: number;
+  currency: string;
+};
+
 export type AdminUserDetail = {
   user: AdminUserDetailUser;
+  wallet: AdminWallet;
   payments: AdminPaymentRow[];
 };
 

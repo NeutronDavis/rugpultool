@@ -27,12 +27,18 @@ enum AdminAction {
   ACCOUNT_DISABLED
   ACCOUNT_ENABLED
   ACCOUNT_DELETED
+  WALLET_CREDITED
 }
 
 enum PaymentStatus {
   PENDING
   CONFIRMED
   EXPIRED
+}
+
+enum WalletTransactionType {
+  CREDIT
+  DEBIT
 }
 
 model User {
@@ -62,6 +68,7 @@ model User {
   sessions Session[]
   payments Payment[]
   reviews  Review[]
+  wallet   Wallet?
 
   adminAudits       AdminAudit[] @relation("AdminAuditActor")
   adminAuditsTarget AdminAudit[] @relation("AdminAuditTarget")
@@ -212,4 +219,42 @@ model AdminAudit {
   @@index([targetUserId])
   @@index([adminId])
   @@map("admin_audit")
+}
+
+/**
+ * Per-user platform credit in integer cents. Wallets are created lazily so
+ * existing accounts get one on first wallet read or credit.
+ */
+model Wallet {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  balanceCents Int      @default(0)
+  currency     String   @default("USD") @db.VarChar(3)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+
+  @@map("wallets")
+}
+
+/**
+ * Append-only ledger behind the wallet page. Amounts are positive; `type`
+ * decides whether the entry adds or subtracts from the balance.
+ */
+model WalletTransaction {
+  id                String                @id @default(cuid())
+  walletId          String
+  type              WalletTransactionType
+  amountCents       Int
+  balanceAfterCents Int
+  note              String?               @db.VarChar(255)
+  actorEmail        String?               @db.VarChar(191)
+  createdAt         DateTime              @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, createdAt])
+  @@map("wallet_transactions")
 }

@@ -17,7 +17,7 @@ export async function GET(
 ) {
   try {
     await requireAdmin();
-    const { user, payments } = await getUserDetail(params.id);
+    const { user, wallet, payments } = await getUserDetail(params.id);
 
     return NextResponse.json({
       user: {
@@ -35,6 +35,12 @@ export async function GET(
         createdAt: user.createdAt.toISOString(),
         hasPassword: Boolean(user.passwordHash),
         hasLicenseKey: Boolean(user.licenseKeyHash),
+      },
+      wallet: {
+        id: wallet.id,
+        balanceCents: wallet.balanceCents,
+        balanceUsd: wallet.balanceCents / 100,
+        currency: wallet.currency,
       },
       payments: payments.map((payment) => ({
         id: payment.id,

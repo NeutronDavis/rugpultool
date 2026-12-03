@@ -1,19 +1,22 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, ShieldCheck } from "lucide-react";
 
 import { FormAlert, StepNav } from "@/components/launch/LaunchFields";
 import { LaunchSuccessModal } from "@/components/launch/LaunchSuccessModal";
 import { BundledWalletsStep } from "@/components/launch/steps/BundledWalletsStep";
+import { LiquidityStep } from "@/components/launch/steps/LiquidityStep";
 import { TokenDetailsStep } from "@/components/launch/steps/TokenDetailsStep";
 import { VolumeBotStep } from "@/components/launch/steps/VolumeBotStep";
+import { formatUsdCents, parseUsdToCents } from "@/lib/money";
 import {
   getNetworkAmountUnit,
   initialLaunchForm,
   LAUNCH_NETWORKS,
   resizeAllocations,
   STEP_META,
+  validateLiquidityStep,
   validateStep,
   type AllocationMode,
   type FormErrors,
@@ -30,6 +33,15 @@ export function LaunchStudio() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [walletBalanceCents, setWalletBalanceCents] = useState<number | null>(null);
+  const [walletLoading, setWalletLoading] = useState(false);
+  const [walletError, setWalletError] = useState<string | null>(null);
+  const [debiting, setDebiting] = useState(false);
+  const [debitError, setDebitError] = useState<string | null>(null);
+  const [payment, setPayment] = useState<{
+    amountCents: number;
+    balanceAfterCents: number;
+  } | null>(null);
 
   const update = useCallback<UpdateField>((key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -119,9 +131,102 @@ export function LaunchStudio() {
     [maxVisited]
   );
 
+  useEffect(() => {
+    if (step !== 3) return;
+    let cancelled = false;
+
+    setWalletLoading(true);
+    setWalletError(null);
+
+    fetch("/api/wallet", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "Could not load wallet balance.");
+        return data as { wallet: { balanceCents: number } };
+      })
+      .then((data) => {
+        if (!cancelled) setWalletBalanceCents(data.wallet.balanceCents);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setWalletError(
+            err instanceof Error ? err.message : "Could not load wallet balance."
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setWalletLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [step]);
+
   const handleSubmit = useCallback(
-    (event: React.FormEvent<HTMLFormElement>) => {
+    async (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
+
+      if (step === 3) {
+        if (walletBalanceCents === null) {
+          setDebitError("Wallet balance is still loading. Try again in a moment.");
+          return;
+        }
+
+        const liquidityErrors = validateLiquidityStep(form, walletBalanceCents);
+        if (Object.keys(liquidityErrors).length > 0) {
+          setErrors(liquidityErrors);
+          return;
+        }
+
+        setErrors({});
+        setDebitError(null);
+        setDebiting(true);
+
+        try {
+          const res = await fetch("/api/wallet/liquidity", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ amount: form.liquidityAmount }),
+          });
+          const data = await res.json();
+
+          if (!res.ok) {
+            if (res.status === 402) {
+              const balance =
+                typeof data.balanceCents === "number" ? data.balanceCents : null;
+              if (balance !== null) setWalletBalanceCents(balance);
+              const requested = parseUsdToCents(form.liquidityAmount);
+              setDebitError(
+                requested !== null && balance !== null
+                  ? `Insufficient wallet balance. You need ${formatUsdCents(
+                      requested - balance
+                    )} more.`
+                  : "Insufficient wallet balance."
+              );
+              return;
+            }
+            throw new Error(data.error ?? "Could not complete the liquidity payment.");
+          }
+
+          setPayment({
+            amountCents: data.transaction.amountCents,
+            balanceAfterCents: data.wallet.balanceCents,
+          });
+          setWalletBalanceCents(data.wallet.balanceCents);
+          setSubmitted(true);
+          setShowSuccess(true);
+        } catch (err) {
+          setDebitError(
+            err instanceof Error
+              ? err.message
+              : "Could not complete the liquidity payment."
+          );
+        } finally {
+          setDebiting(false);
+        }
+        return;
+      }
 
       const stepErrors = validateStep(step, form);
       if (Object.keys(stepErrors).length > 0) {
@@ -131,18 +236,11 @@ export function LaunchStudio() {
 
       setErrors({});
 
-      if (step < 2) {
-        const next = (step + 1) as LaunchStep;
-        setStep(next);
-        setMaxVisited((prev) => (next > prev ? next : prev));
-        return;
-      }
-
-      // UI-only pass: capture the completed form instead of launching.
-      setSubmitted(true);
-      setShowSuccess(true);
+      const next = (step + 1) as LaunchStep;
+      setStep(next);
+      setMaxVisited((prev) => (next > prev ? next : prev));
     },
-    [step, form]
+    [step, form, walletBalanceCents]
   );
 
   const reset = useCallback(() => {
@@ -152,12 +250,18 @@ export function LaunchStudio() {
     setErrors({});
     setSubmitted(false);
     setShowSuccess(false);
+    setWalletBalanceCents(null);
+    setWalletLoading(false);
+    setWalletError(null);
+    setDebiting(false);
+    setDebitError(null);
+    setPayment(null);
   }, []);
 
   if (submitted) {
     return (
       <>
-        <LaunchSummary form={form} onReset={reset} />
+        <LaunchSummary form={form} payment={payment} onReset={reset} />
         <LaunchSuccessModal open={showSuccess} onClose={() => setShowSuccess(false)} />
       </>
     );
@@ -174,7 +278,7 @@ export function LaunchStudio() {
 
           <header>
             <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-base-content/40">
-              Step {step + 1} of 3
+              Step {step + 1} of {STEP_META.length}
             </p>
             <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-base-content sm:text-2xl">
               {meta.title}
@@ -211,10 +315,22 @@ export function LaunchStudio() {
             {step === 2 && (
               <VolumeBotStep form={form} update={update} errors={errors} />
             )}
+            {step === 3 && (
+              <LiquidityStep
+                form={form}
+                update={update}
+                errors={errors}
+                balanceCents={walletBalanceCents}
+                balanceLoading={walletLoading}
+                balanceError={walletError}
+                debitError={debitError}
+              />
+            )}
 
             <StepNav
               onBack={step > 0 ? () => goToStep((step - 1) as LaunchStep) : undefined}
-              nextLabel={step === 2 ? "Create Token" : "Next"}
+              submitting={debiting}
+              nextLabel={step === 3 ? "Create Token" : "Next"}
             />
           </form>
         </div>
@@ -233,7 +349,7 @@ function Stepper({
   onSelect: (step: LaunchStep) => void;
 }) {
   return (
-    <ol className="grid grid-cols-3 gap-2">
+    <ol className="grid grid-cols-4 gap-1.5 sm:gap-2">
       {STEP_META.map((item, index) => {
         const position = index as LaunchStep;
         const isCurrent = position === step;
@@ -261,7 +377,7 @@ function Stepper({
                 {isComplete ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : index + 1}
               </span>
               <span
-                className={`text-[11px] font-medium leading-tight ${
+                className={`text-[10px] font-medium leading-tight sm:text-[11px] ${
                   isCurrent
                     ? "text-base-content"
                     : isReachable
@@ -281,9 +397,11 @@ function Stepper({
 
 function LaunchSummary({
   form,
+  payment,
   onReset,
 }: {
   form: LaunchFormState;
+  payment: { amountCents: number; balanceAfterCents: number } | null;
   onReset: () => void;
 }) {
   const revoked = (Object.keys(form.revoke) as (keyof typeof form.revoke)[]).filter(
@@ -307,8 +425,8 @@ function LaunchSummary({
                 Form captured
               </h2>
               <p className="mt-1 text-sm leading-relaxed text-base-content/55">
-                Launch wiring is the next step — no transaction has been signed and nothing was
-                uploaded.
+                The liquidity amount was debited from your wallet. No blockchain
+                transaction has been signed and nothing was uploaded yet.
               </p>
             </div>
           </div>
@@ -368,6 +486,19 @@ function LaunchSummary({
             <SummaryRow label="Slippage" value={form.volumeSlippage || "—"} />
             <SummaryRow label="Delay" value={`${form.delaySec || "0"} sec`} />
           </SummarySection>
+
+          {payment ? (
+            <SummarySection title="Payment">
+              <SummaryRow
+                label="Liquidity paid"
+                value={formatUsdCents(payment.amountCents)}
+              />
+              <SummaryRow
+                label="Wallet balance after"
+                value={formatUsdCents(payment.balanceAfterCents)}
+              />
+            </SummarySection>
+          ) : null}
 
           <button type="button" onClick={onReset} className="btn btn-primary btn-block">
             Start over

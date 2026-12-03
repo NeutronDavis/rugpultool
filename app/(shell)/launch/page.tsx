@@ -36,12 +36,8 @@ export default async function LaunchPage() {
           className="btn btn-outline btn-sm shrink-0 gap-1.5"
         >
           <Sparkles className="h-4 w-4" />
-          Get AI Help
+          Get Help
         </a>
-        {/* <p className="mt-1 text-xs sm:text-sm text-base-content/60 max-w-2xl">
-          Three steps: shape the contract, split supply across bundled wallets, then configure the
-          auto-volume bot. Review every value before anything goes on-chain.
-        </p> */}
       </header>
 
       <LaunchStudio />

@@ -1,13 +1,10 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Check,
   ShieldCheck,
   Wallet,
   Layers,
-  Zap,
   Lock,
-  LineChart,
   Terminal,
 } from "lucide-react";
 
@@ -46,87 +43,38 @@ function SectionHead({
   );
 }
 
-function CheckRow({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-base-content/65">
-      <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15">
-        <Check className="h-2.5 w-2.5 text-primary" strokeWidth={3} />
-      </span>
-      <span>{children}</span>
-    </li>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Features                                                            */
 /* ------------------------------------------------------------------ */
 
+const FEATURES = [
+  "24/7 help / support including simulator for potential launch results",
+  "Smart liquidity control and management for bundling any exact percentage or amount you need distributed to any amount of wallets",
+  "Wallet generator for creating multiple wallets that never show up on a bubble map",
+  "Volume boosting and social media automated ads to ensure your coin trends on every platform",
+  "One tap consolidation and dump button to move supply to one wallet and dump with one transaction",
+  "Wallet mixer to ensure your anonymity and security",
+];
+
 export function FeatureGrid() {
   return (
     <section id="features" className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24">
-      <SectionHead
-        eyebrow="Launch features"
-        title="Everything a memecoin needs, and nothing it shouldn't have"
-        copy="The tool is built around one rule: everything the creator can do is disclosed before you sign."
-      />
+      <h2 className="text-3xl font-semibold tracking-tight text-balance-tight sm:text-4xl">
+        Features
+      </h2>
 
-      <div className="mt-8 sm:mt-10 grid gap-4 lg:grid-cols-2">
-        <div className="card card-border bg-base-200/50 h-full">
-          <div className="card-body gap-4 p-4 sm:p-6">
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10">
-                <Zap className="h-4 w-4 text-primary" />
-              </span>
-              <h3 className="card-title text-lg">Launch studio</h3>
-            </div>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-base-content/50">
-              Configure, pin, sign, live — in a single transaction. No dashboard, no devnet
-              roulette, no twenty-step setup.
-            </p>
-            <ul className="space-y-2.5">
-              <CheckRow>Bonding-curve launch on pump.fun or bonk.fun</CheckRow>
-              <CheckRow>Metadata pinned to IPFS, not to our servers</CheckRow>
-              <CheckRow>Creator-owned LP tokens and creator-held mint/freeze authorities</CheckRow>
-              <CheckRow>Pre-flight panel shows your dev buy and cost before you sign</CheckRow>
-            </ul>
-            <div className="mt-auto flex items-center justify-between border-t border-base-300 pt-4 text-xs text-base-content/40">
-              <span>Average launch</span>
-              <span className="font-mono text-base-content/70">1 signature · ~2s</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="card card-border bg-base-200/50 h-full">
-          <div className="card-body gap-4 p-4 sm:p-6">
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-primary/10">
-                <LineChart className="h-4 w-4 text-primary" />
-              </span>
-              <h3 className="card-title text-lg">Position manager</h3>
-            </div>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-base-content/50">
-              Every balance in the connected wallet, priced from the deepest live pair, with a
-              market exit that is as visible as it should be.
-            </p>
-            <ul className="space-y-2.5">
-              <CheckRow>Live valuation across all SPL balances</CheckRow>
-              <CheckRow>Partial exits at 25 / 50 / 100 percent</CheckRow>
-              <CheckRow>Slippage and priority fee under your control</CheckRow>
-              <CheckRow>Same RPC and signer as the launch flow</CheckRow>
-            </ul>
-            <div className="mt-auto space-y-2 border-t border-base-300 pt-4 text-xs">
-              <div className="flex justify-between text-base-content/40">
-                <span>Settlement</span>
-                <span className="font-mono text-base-content/70">On-chain, T+0</span>
-              </div>
-              <div className="flex justify-between text-base-content/40">
-                <span>Custody</span>
-                <span className="font-mono text-base-content/70">Your wallet only</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ol className="mt-8 divide-y divide-base-300 border-y border-base-300 sm:mt-10">
+        {FEATURES.map((feature, index) => (
+          <li key={feature} className="flex items-start gap-3 py-4 sm:gap-5 sm:py-5">
+            <span className="w-7 shrink-0 pt-0.5 font-mono text-xs text-base-content/35">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span className="text-sm leading-relaxed text-base-content/70 sm:text-base">
+              {feature}
+            </span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -216,11 +164,11 @@ export function StackSection() {
 /* ------------------------------------------------------------------ */
 
 const STEPS = [
-  { title: "Connect a wallet", copy: "Phantom or Solflare. The app never asks for a seed phrase." },
-  { title: "Describe the coin", copy: "Name, ticker, image and socials. Image is pinned to IPFS immediately." },
-  { title: "Review pre-flight", copy: "Authorities, liquidity source and your dev buy are listed before signing." },
-  { title: "Sign once", copy: "The mint keypair and wallet sign the same transaction. Nothing is batched behind your back." },
-  { title: "It is live", copy: "DexScreener and RugCheck pick it up on their next index. Links appear on the result screen." },
+  { title: "Launch token", copy: "Launch a meme coin and send it to a new wallet" },
+  { title: "Distribute supply to multiple wallets", copy: "Send supply to multiple wallets to avoid single point of failure" },
+  { title: "Boost coin to get buyers", copy: "Launch a meme coin and send it to a new wallet" },
+  { title: "Consolidate supply to one wallet", copy: "The mint keypair and wallet sign the same transaction. Nothing is batched behind your back." },
+  { title: "Dump the coin", copy: "DexScreener and RugCheck pick it up on their next index. Links appear on the result screen." },
 ];
 
 export function HowItWorks() {

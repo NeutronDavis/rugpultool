@@ -1,7 +1,9 @@
 "use client";
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
+import { formatUsdCents } from "@/lib/money";
 import { isLivePlan, planDurationDays } from "@/lib/plans";
 import {
   PlanBadge,
@@ -74,6 +76,8 @@ export function UserEditorModal({
   );
   const [statusReason, setStatusReason] = useState("");
   const [confirmUsername, setConfirmUsername] = useState("");
+  const [walletAmount, setWalletAmount] = useState("");
+  const [walletNote, setWalletNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [savingPlan, setSavingPlan] = useState(false);
@@ -81,6 +85,7 @@ export function UserEditorModal({
   const [resettingKey, setResettingKey] = useState(false);
   const [togglingStatus, setTogglingStatus] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [creditingWallet, setCreditingWallet] = useState(false);
 
   const isSelf = user.id === adminId;
   const confirmTarget = user.username ?? user.email ?? user.id;
@@ -194,6 +199,34 @@ export function UserEditorModal({
       setError(err instanceof Error ? err.message : "Could not update the plan.");
     } finally {
       setSavingPlan(false);
+    }
+  }
+
+  async function handleWalletCredit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    setSuccess(null);
+    setCreditingWallet(true);
+
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/wallet`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: walletAmount, note: walletNote }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Could not add wallet funds.");
+
+      setDetail((prev) => (prev ? { ...prev, wallet: data.wallet } : prev));
+      setWalletAmount("");
+      setWalletNote("");
+      setSuccess(
+        `Wallet credited. New balance: ${formatUsdCents(data.wallet.balanceCents)}.`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not add wallet funds.");
+    } finally {
+      setCreditingWallet(false);
     }
   }
 
@@ -580,6 +613,84 @@ export function UserEditorModal({
                 </button>
               </div>
             </form>
+          </section>
+
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold">Wallet</h3>
+                <p className="text-xs text-base-content/45">
+                  Platform credit in USD. Admins can add funds; users spend it on
+                  liquidity provision.
+                </p>
+              </div>
+              <Link
+                href={`/wallet?user=${user.id}`}
+                className="btn btn-ghost btn-xs"
+              >
+                Open wallet page
+              </Link>
+            </div>
+
+            <div className="rounded-xl border border-base-300 bg-base-100/60 p-3.5 sm:p-4">
+              <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
+                Current balance
+              </p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {detail
+                  ? formatUsdCents(detail.wallet.balanceCents)
+                  : detailLoading
+                    ? "Loading…"
+                    : "—"}
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleWalletCredit}
+              className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end"
+            >
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
+                  Amount to add (USD)
+                </span>
+                <input
+                  type="number"
+                  min={0.01}
+                  step={0.01}
+                  max={1000000}
+                  className="input input-bordered input-sm w-full"
+                  value={walletAmount}
+                  onChange={(event) => setWalletAmount(event.target.value)}
+                  placeholder="50.00"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-medium uppercase tracking-[0.14em] text-base-content/40">
+                  Note (optional)
+                </span>
+                <input
+                  className="input input-bordered input-sm w-full"
+                  maxLength={255}
+                  value={walletNote}
+                  onChange={(event) => setWalletNote(event.target.value)}
+                  placeholder="Reason for the credit"
+                />
+              </label>
+              <button
+                type="submit"
+                className="btn btn-primary btn-sm"
+                disabled={creditingWallet || walletAmount.trim() === ""}
+              >
+                {creditingWallet ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : null}
+                Add funds
+              </button>
+            </form>
+
+            <p className="text-[11px] text-base-content/40">
+              Credits are permanent and appear in the user&apos;s wallet history.
+            </p>
           </section>
 
           <section className="space-y-2">

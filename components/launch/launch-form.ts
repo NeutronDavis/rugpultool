@@ -10,7 +10,9 @@
  * supported network. No currency suffix is shown in the UI.
  */
 
-export type LaunchStep = 0 | 1 | 2;
+import { formatUsdCents, parseUsdToCents } from "@/lib/money";
+
+export type LaunchStep = 0 | 1 | 2 | 3;
 
 export type RevokeFlagKey = "update" | "freeze" | "mint" | "bundling";
 
@@ -62,6 +64,9 @@ export type LaunchFormState = {
   maxBuyAmount: string;
   volumeSlippage: string;
   delaySec: string;
+
+  // Step 4 — liquidity provision (paid from the user wallet)
+  liquidityAmount: string;
 };
 
 export type FormErrorKey =
@@ -99,6 +104,12 @@ export const STEP_META: {
     title: "Volume Bot Settings",
     description: "Configure the automated buy range, budget and delay between volume transactions.",
   },
+  {
+    label: "Liquidity",
+    title: "Liquidity Provision",
+    description:
+      "Pay the liquidity amount from your wallet balance before creating the coin.",
+  },
 ];
 
 export const initialLaunchForm: LaunchFormState = {
@@ -129,6 +140,7 @@ export const initialLaunchForm: LaunchFormState = {
   maxBuyAmount: "",
   volumeSlippage: "0.15",
   delaySec: "",
+  liquidityAmount: "",
 };
 
 /* ------------------------------------------------------------------ */
@@ -320,5 +332,28 @@ export function validateVolumeStep(form: LaunchFormState): FormErrors {
 export function validateStep(step: LaunchStep, form: LaunchFormState): FormErrors {
   if (step === 0) return validateTokenStep(form);
   if (step === 1) return validateBundledStep(form);
-  return validateVolumeStep(form);
+  if (step === 2) return validateVolumeStep(form);
+  return {};
+}
+
+/**
+ * Step 4 needs the wallet balance, so it is validated separately from
+ * `validateStep`. `balanceCents` must be a non-null fetched balance.
+ */
+export function validateLiquidityStep(
+  form: LaunchFormState,
+  balanceCents: number
+): FormErrors {
+  const errors: FormErrors = {};
+  const amountCents = parseUsdToCents(form.liquidityAmount);
+
+  if (amountCents === null) {
+    errors.liquidityAmount = "Enter a valid USD amount greater than zero.";
+  } else if (amountCents > balanceCents) {
+    errors.liquidityAmount = `Insufficient balance. You need ${formatUsdCents(
+      amountCents - balanceCents
+    )} more.`;
+  }
+
+  return errors;
 }

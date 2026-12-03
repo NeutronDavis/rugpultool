@@ -7,6 +7,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { planDurationDays } from "@/lib/plans";
+import { formatUsdCents, parseUsdToCents } from "@/lib/money";
+import { getOrCreateWallet } from "@/lib/wallet";
 import type { UserRole } from "@/types/next-auth";
 
 export const ADMIN_PAGE_SIZE = 25;
@@ -317,8 +319,62 @@ export async function setUserPlan(input: {
   }, TRANSACTION_OPTIONS);
 }
 
-/** Generates (or accepts) a new license key and stores only its bcrypt hash. */
-export async function resetLicenseKey(input: {
+/**
+ * Admin top-up. Wallets are credit-only from the admin surface; a CREDIT
+ * ledger row and an `AdminAudit` entry are written in the same transaction.
+ */
+export async function creditUserWallet(input: {
+  admin: AdminActor;
+  userId: string;
+  amount: unknown;
+  note?: string | null;
+}) {
+  const amountCents = parseUsdToCents(input.amount);
+  if (amountCents === null) {
+    throw new AdminError(
+      "Enter a USD amount greater than zero with at most two decimal places.",
+      400
+    );
+  }
+
+  const note = cleanNote(input.note);
+  const target = await getTargetUser(input.userId);
+
+  return prisma.$transaction(async (tx) => {
+    const wallet = await tx.wallet.upsert({
+      where: { userId: target.id },
+      create: { userId: target.id, balanceCents: amountCents },
+      update: { balanceCents: { increment: amountCents } },
+    });
+
+    const transaction = await tx.walletTransaction.create({
+      data: {
+        walletId: wallet.id,
+        type: "CREDIT",
+        amountCents,
+        balanceAfterCents: wallet.balanceCents,
+        note,
+        actorEmail: input.admin.email,
+      },
+    });
+
+    const auditNote = `Wallet +${formatUsdCents(amountCents)}${
+      note ? ` — ${note}` : ""
+    }`;
+
+    await writeAudit(tx, {
+      admin: input.admin,
+      targetUserId: target.id,
+      targetEmail: displayUser(target),
+      action: AdminAction.WALLET_CREDITED,
+      note: auditNote.slice(0, 255),
+    });
+
+    return { wallet, transaction };
+  }, TRANSACTION_OPTIONS);
+}
+
+/** Generates (or accepts) a new license key and stores only its bcrypt hash. */export async function resetLicenseKey(input: {
   admin: AdminActor;
   userId: string;
   licenseKey?: string | null;
@@ -510,11 +566,14 @@ export async function getUserDetail(userId: string) {
 
   if (!user) throw new AdminError("User not found.", 404);
 
-  const payments = await prisma.payment.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-    take: 10,
-  });
+  const [payments, wallet] = await Promise.all([
+    prisma.payment.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 10,
+    }),
+    getOrCreateWallet(userId),
+  ]);
 
-  return { user, payments };
+  return { user, wallet, payments };
 }

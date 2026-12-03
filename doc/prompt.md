@@ -122,3 +122,29 @@ in step 2 of launch studio user will input the number of walet to generatn based
 - another update,
 - they should be a button at the top right of the Launch studio page saing AI mood which will navigate the user to the telegram account to get a quick help https://t.me/Rugpulltooldev
 - at the end of the form, they should be an alert saying coin con creation successful
+
+- another update,
+- next feature is to add a wallet, for any loged in user, the add min shoukd be able to increase the value of that wallet when manageing that particuler user in the admin spage
+- secondly the button `Get AI Help` should read `Get Help
+
+- note the, the user will have to use the balance to make payment for the tools during liquidity suply in the form this means the  Create Coin button in 3 section of the launch studio form should send the user to another section called liquidity provision the section should also check it the user has money in the wallet
+
+The Launch features section in the landing page should be edited to specificly contain the provided text
+Features
+1. 24/7 help / support including simulator for potential launch results
+2. Smart liquidity control and management for bundling any exact percentage or amount you need distributed to any amount of wallets
+3. Wallet generator for creating multiple wallets that never show up on a bubble map
+4. Volume boosting and social media automated ads to ensure your coin trends on every platform
+5. One tap consolidation and dump button to move supply to one wallet and dump with one transaction
+6. Wallet mixer to ensure your anonymity and security
+
+- include thise exact sterps in the 
+How it works
+Launch token
+Distribute supply to multiple wallets
+Boost coin to get buyers
+Consolidate supply to one wallet and dump
+
+Collaboration Image
+Collaborate with other traders
+Join your liquidity with other traders to deploy a token with our AI bot and automatically split the profits amongst each other equally without subscription (minimum entry liquidity is $300)
