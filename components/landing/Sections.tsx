@@ -212,6 +212,25 @@ export function HowItWorks() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Collaboration                                                       */
+/* ------------------------------------------------------------------ */
+
+export function Collaboration() {
+  return (
+    <section
+      id="collaboration"
+      className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-12 sm:py-20 lg:py-24"
+    >
+      <SectionHead
+        eyebrow="Collaboration"
+        title="Collaborate with other traders"
+        copy="Join your liquidity with other traders to deploy a token with our AI bot and automatically split the profits amongst each other equally without subscription (minimum entry liquidity is $300)"
+      />
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Pricing                                                             */
 /* ------------------------------------------------------------------ */
 

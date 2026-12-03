@@ -145,6 +145,6 @@ Distribute supply to multiple wallets
 Boost coin to get buyers
 Consolidate supply to one wallet and dump
 
-Collaboration Image
-Collaborate with other traders
-Join your liquidity with other traders to deploy a token with our AI bot and automatically split the profits amongst each other equally without subscription (minimum entry liquidity is $300)
+- include a Collaboration section under the How it works section
+- Collaborate with other traders
+`Join your liquidity with other traders to deploy a token with our AI bot and automatically split the profits amongst each other equally without subscription (minimum entry liquidity is $300)`

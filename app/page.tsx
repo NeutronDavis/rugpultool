@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { ScrollProgressBar } from "@/components/landing/ScrollProgressBar";
 import {
+  Collaboration,
   FeatureGrid,
   HowItWorks,
   Pricing,
@@ -57,6 +58,7 @@ export default function LandingPage() {
       <RecentlyRuggedTokens />
       <FeatureGrid />
       <HowItWorks />
+      <Collaboration />
       <Pricing />
       <ClosingCta />
     </>
