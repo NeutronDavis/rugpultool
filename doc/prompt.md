@@ -105,3 +105,9 @@ Join your liquidity with other traders to deploy a token and split the profits a
 
 - remove the `View Plan` button in the hero section on the landing page 
 - ncrease the f size of the text in the landing page 
+
+- i want to change the whole concept of the Launc studio form
+- remove the wallet connection button entirelly form the application on nav an in the Launch studio page 
+- from the image provi,you can see there are lots of fields in each section, ther is section 1 2 and 3
+- the first and second image is for section 1, the secon image is for section 2 and the third image is for section 3
+- first i want ypou to build the form then ill inform on what to do next

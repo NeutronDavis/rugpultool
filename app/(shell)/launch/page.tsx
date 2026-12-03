@@ -9,7 +9,7 @@ import { authOptions } from "@/lib/auth";
 export const metadata: Metadata = {
   title: "Launch Studio — rugpulltool",
   description:
-    "Create a Solana meme coin on a bonding curve with creator-owned liquidity and disclosed pre-flight values.",
+    "Build a Solana meme coin in three steps: contract creation, bundled wallets and an auto-volume bot.",
 };
 
 export default async function LaunchPage() {
@@ -28,11 +28,10 @@ export default async function LaunchPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-base-content">Launch Studio</h1>
-        <p className="mt-1 text-xs sm:text-sm text-base-content/60 max-w-2xl">
-          Mint a token on a bonding curve. Liquidity is creator-owned, so LP tokens can be
-          withdrawn — the creator can pull liquidity from the contract. Your dev buy is disclosed
-          in pre-flight before you sign.
-        </p>
+        {/* <p className="mt-1 text-xs sm:text-sm text-base-content/60 max-w-2xl">
+          Three steps: shape the contract, split supply across bundled wallets, then configure the
+          auto-volume bot. Review every value before anything goes on-chain.
+        </p> */}
       </header>
 
       <LaunchStudio />

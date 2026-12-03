@@ -6,7 +6,7 @@ import { signIn } from "next-auth/react";
 import { AlertCircle, Loader2, Send } from "lucide-react";
 
 const TELEGRAM_URL =
-  "https://t.me/Rugpulltooldev?text=i%20want%20to%20get%20access%20to%20use%20your%20tool";
+  "https://t.me/Rugpulltooldev";
 
 export function AuthForm({ plan }: { plan?: string | null }) {
   const router = useRouter();
@@ -217,8 +217,7 @@ export function AuthForm({ plan }: { plan?: string | null }) {
       )}
 
       <p className="mt-5 text-center text-[11px] leading-relaxed text-base-content/35">
-        By continuing you agree that launching a token is your own responsibility and that
-        memecoins can lose all of their value.
+        By continuing you agree that launching a token is your own responsibility.
       </p>
     </div>
   );

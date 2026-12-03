@@ -5,7 +5,6 @@ import { signOut, useSession } from "next-auth/react";
 import { LogOut, Menu } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
-import { ConnectButton, ConnectButtonMobile } from "@/components/wallet/ConnectButton";
 import { planDisplayName, type PaidPlan } from "@/lib/plans";
 
 export function Navbar() {
@@ -61,11 +60,6 @@ export function Navbar() {
                 )}
                 {authed && (
                   <li className="border-t border-base-300 pt-1 mt-1">
-                    <ConnectButtonMobile />
-                  </li>
-                )}
-                {authed && (
-                  <li className="border-t border-base-300 pt-1 mt-1">
                     <button
                       type="button"
                       onClick={() => signOut({ callbackUrl: "/" })}
@@ -99,9 +93,6 @@ export function Navbar() {
           <div className="navbar-end gap-1.5 sm:gap-2">
             {authed ? (
               <>
-                <div className="hidden lg:block">
-                  <ConnectButton />
-                </div>
                 <div className="dropdown dropdown-end">
                   <div
                     tabIndex={0}
