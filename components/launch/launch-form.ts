@@ -4,6 +4,10 @@
  * This pass is UI-only: the model captures every field shown in the design
  * reference, validates it client-side, and stops there. Nothing here talks to
  * the launch or upload APIs yet.
+ *
+ * Amount fields are deliberately chain-neutral (for example `devBuyAmount`
+ * rather than a currency-specific name) so the same form can target any
+ * supported network. No currency suffix is shown in the UI.
  */
 
 export type LaunchStep = 0 | 1 | 2;
@@ -11,6 +15,8 @@ export type LaunchStep = 0 | 1 | 2;
 export type RevokeFlagKey = "update" | "freeze" | "mint" | "bundling";
 
 export type RevokeFlags = Record<RevokeFlagKey, boolean>;
+
+export type AllocationMode = "percent" | "amount";
 
 export type LaunchFormState = {
   // Step 1 — contract creation
@@ -26,21 +32,27 @@ export type LaunchFormState = {
   revoke: RevokeFlags;
 
   // Step 2 — bundled wallets
-  devBuySol: string;
-  bundledBuySol: string;
+  devBuyAmount: string;
   bundledWalletCount: string;
+  bundledAllocationMode: AllocationMode;
+  bundledAllocations: string[];
   bundledSlippage: string;
   bundledLaunchType: "safe";
 
   // Step 3 — auto-volume
-  allocatedAmountSol: string;
-  minBuySol: string;
-  maxBuySol: string;
+  allocatedAmount: string;
+  minBuyAmount: string;
+  maxBuyAmount: string;
   volumeSlippage: string;
   delaySec: string;
 };
 
-export type FormErrors = Partial<Record<keyof LaunchFormState | `revoke.${RevokeFlagKey}`, string>>;
+export type FormErrorKey =
+  | keyof LaunchFormState
+  | `revoke.${RevokeFlagKey}`
+  | `bundledAllocations.${number}`;
+
+export type FormErrors = Partial<Record<FormErrorKey, string>>;
 
 export type UpdateField = <K extends keyof LaunchFormState>(
   key: K,
@@ -56,13 +68,14 @@ export const STEP_META: {
 }[] = [
   {
     label: "Contract creation",
-    title: "Create Your Solana Token",
+    title: "Create Your Token",
     description: "Token identity, socials, supply decimals and which authorities to revoke.",
   },
   {
     label: "Bundled wallets",
     title: "Your Bundled Wallets",
-    description: "Set the dev buy, bundled buy size and how many wallets to spread the supply across.",
+    description:
+      "Set the dev buy and spread the supply across as many bundled wallets as you need.",
   },
   {
     label: "Auto-Volume",
@@ -87,17 +100,46 @@ export const initialLaunchForm: LaunchFormState = {
     mint: false,
     bundling: false,
   },
-  devBuySol: "0",
-  bundledBuySol: "",
+  devBuyAmount: "0",
   bundledWalletCount: "",
+  bundledAllocationMode: "percent",
+  bundledAllocations: [],
   bundledSlippage: "0.15",
   bundledLaunchType: "safe",
-  allocatedAmountSol: "",
-  minBuySol: "",
-  maxBuySol: "",
+  allocatedAmount: "",
+  minBuyAmount: "",
+  maxBuyAmount: "",
   volumeSlippage: "0.15",
   delaySec: "",
 };
+
+/* ------------------------------------------------------------------ */
+/* Allocation helpers                                                  */
+/* ------------------------------------------------------------------ */
+
+/** Resize the allocation array, preserving existing values by index. */
+export function resizeAllocations(allocations: string[], count: number): string[] {
+  if (!Number.isSafeInteger(count) || count < 0) return allocations;
+  if (count === allocations.length) return allocations;
+  if (count < allocations.length) return allocations.slice(0, count);
+  return [
+    ...allocations,
+    ...Array.from({ length: count - allocations.length }, () => ""),
+  ];
+}
+
+/** Sum the numeric entries, ignoring blanks and invalid values. */
+export function sumAllocations(allocations: string[]): number {
+  return allocations.reduce((total, value) => {
+    if (value.trim() === "") return total;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? total + parsed : total;
+  }, 0);
+}
+
+export function formatAllocationTotal(value: number): string {
+  return (Math.round(value * 100) / 100).toString();
+}
 
 /* ------------------------------------------------------------------ */
 /* Validation                                                          */
@@ -113,9 +155,7 @@ function requiredNumber(
   return { value: parsed };
 }
 
-export function validateTokenStep(
-  form: LaunchFormState
-): FormErrors {
+export function validateTokenStep(form: LaunchFormState): FormErrors {
   const errors: FormErrors = {};
 
   if (!form.name.trim()) {
@@ -154,27 +194,28 @@ export function validateTokenStep(
   return errors;
 }
 
-export function validateBundledStep(
-  form: LaunchFormState
-): FormErrors {
+export function validateBundledStep(form: LaunchFormState): FormErrors {
   const errors: FormErrors = {};
 
-  const devBuy = requiredNumber(form.devBuySol, "Enter the dev buy amount.");
-  if ("error" in devBuy) errors.devBuySol = devBuy.error;
-  else if (devBuy.value < 0) errors.devBuySol = "Dev buy cannot be negative.";
-
-  const bundledBuy = requiredNumber(form.bundledBuySol, "Enter the bundled buy amount.");
-  if ("error" in bundledBuy) errors.bundledBuySol = bundledBuy.error;
-  else if (bundledBuy.value < 0) errors.bundledBuySol = "Bundled buy cannot be negative.";
+  const devBuy = requiredNumber(form.devBuyAmount, "Enter the dev buy amount.");
+  if ("error" in devBuy) errors.devBuyAmount = devBuy.error;
+  else if (devBuy.value < 0) errors.devBuyAmount = "Dev buy cannot be negative.";
 
   const walletCount = requiredNumber(
     form.bundledWalletCount,
     "Enter how many bundled wallets to use."
   );
+  const count =
+    "error" in walletCount
+      ? null
+      : Number.isSafeInteger(walletCount.value) && walletCount.value >= 0
+        ? walletCount.value
+        : null;
+
   if ("error" in walletCount) {
     errors.bundledWalletCount = walletCount.error;
-  } else if (!Number.isInteger(walletCount.value) || walletCount.value < 0 || walletCount.value > 24) {
-    errors.bundledWalletCount = "Use a whole number from 0 to 24.";
+  } else if (count === null) {
+    errors.bundledWalletCount = "Use a whole number of wallets.";
   }
 
   const slippage = requiredNumber(form.bundledSlippage, "Enter the slippage.");
@@ -183,30 +224,64 @@ export function validateBundledStep(
     errors.bundledSlippage = "Slippage must be between 0 and 1.";
   }
 
+  if (count !== null && count > 0) {
+    if (form.bundledAllocations.length < count) {
+      errors.bundledAllocations = "Enter an allocation for every bundled wallet.";
+    }
+
+    for (let index = 0; index < count; index += 1) {
+      const value = form.bundledAllocations[index] ?? "";
+      if (value.trim() === "") {
+        errors[`bundledAllocations.${index}`] = "Enter an amount.";
+        continue;
+      }
+
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) {
+        errors[`bundledAllocations.${index}`] = "Enter a valid number.";
+        continue;
+      }
+
+      if (form.bundledAllocationMode === "percent") {
+        if (parsed < 0 || parsed > 100) {
+          errors[`bundledAllocations.${index}`] = "Use a value from 0 to 100.";
+        }
+      } else if (parsed < 0) {
+        errors[`bundledAllocations.${index}`] = "Amount cannot be negative.";
+      }
+    }
+
+    if (form.bundledAllocationMode === "percent") {
+      const total = sumAllocations(form.bundledAllocations.slice(0, count));
+      if (Math.abs(total - 100) > 0.01) {
+        errors.bundledAllocations =
+          `Allocations must total 100% (currently ${formatAllocationTotal(total)}%).`;
+      }
+    }
+  }
+
   return errors;
 }
 
-export function validateVolumeStep(
-  form: LaunchFormState
-): FormErrors {
+export function validateVolumeStep(form: LaunchFormState): FormErrors {
   const errors: FormErrors = {};
 
   const allocated = requiredNumber(
-    form.allocatedAmountSol,
+    form.allocatedAmount,
     "Enter the allocated volume amount."
   );
-  if ("error" in allocated) errors.allocatedAmountSol = allocated.error;
-  else if (allocated.value < 0) errors.allocatedAmountSol = "Amount cannot be negative.";
+  if ("error" in allocated) errors.allocatedAmount = allocated.error;
+  else if (allocated.value < 0) errors.allocatedAmount = "Amount cannot be negative.";
 
-  const minBuy = requiredNumber(form.minBuySol, "Enter the minimum buy amount.");
-  if ("error" in minBuy) errors.minBuySol = minBuy.error;
-  else if (minBuy.value < 0) errors.minBuySol = "Minimum buy cannot be negative.";
+  const minBuy = requiredNumber(form.minBuyAmount, "Enter the minimum buy amount.");
+  if ("error" in minBuy) errors.minBuyAmount = minBuy.error;
+  else if (minBuy.value < 0) errors.minBuyAmount = "Minimum buy cannot be negative.";
 
-  const maxBuy = requiredNumber(form.maxBuySol, "Enter the maximum buy amount.");
-  if ("error" in maxBuy) errors.maxBuySol = maxBuy.error;
-  else if (maxBuy.value < 0) errors.maxBuySol = "Maximum buy cannot be negative.";
+  const maxBuy = requiredNumber(form.maxBuyAmount, "Enter the maximum buy amount.");
+  if ("error" in maxBuy) errors.maxBuyAmount = maxBuy.error;
+  else if (maxBuy.value < 0) errors.maxBuyAmount = "Maximum buy cannot be negative.";
   else if ("value" in minBuy && maxBuy.value < minBuy.value) {
-    errors.maxBuySol = "Maximum buy must be greater than or equal to the minimum.";
+    errors.maxBuyAmount = "Maximum buy must be greater than or equal to the minimum.";
   }
 
   const slippage = requiredNumber(form.volumeSlippage, "Enter the slippage.");

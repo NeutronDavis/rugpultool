@@ -9,8 +9,10 @@ import { TokenDetailsStep } from "@/components/launch/steps/TokenDetailsStep";
 import { VolumeBotStep } from "@/components/launch/steps/VolumeBotStep";
 import {
   initialLaunchForm,
+  resizeAllocations,
   STEP_META,
   validateStep,
+  type AllocationMode,
   type FormErrors,
   type LaunchFormState,
   type LaunchStep,
@@ -38,6 +40,71 @@ export function LaunchStudio() {
   const updateRevoke = useCallback<UpdateRevoke>((key, value) => {
     setForm((prev) => ({ ...prev, revoke: { ...prev.revoke, [key]: value } }));
   }, []);
+
+  const clearAllocationErrors = useCallback((prev: FormErrors): FormErrors => {
+    const next: FormErrors = { ...prev };
+    delete next.bundledAllocations;
+    for (const key of Object.keys(next)) {
+      if (key.startsWith("bundledAllocations.")) {
+        delete next[key as keyof FormErrors];
+      }
+    }
+    return next;
+  }, []);
+
+  const updateAllocation = useCallback(
+    (index: number, value: string) => {
+      setForm((prev) => {
+        const allocations = [...prev.bundledAllocations];
+        while (allocations.length <= index) allocations.push("");
+        allocations[index] = value;
+        return { ...prev, bundledAllocations: allocations };
+      });
+      setErrors((prev) => {
+        const next = clearAllocationErrors(prev);
+        delete next[`bundledAllocations.${index}`];
+        return next;
+      });
+    },
+    [clearAllocationErrors]
+  );
+
+  const setAllocations = useCallback(
+    (values: string[]) => {
+      setForm((prev) => ({ ...prev, bundledAllocations: values }));
+      setErrors((prev) => clearAllocationErrors(prev));
+    },
+    [clearAllocationErrors]
+  );
+
+  const setWalletCount = useCallback((value: string) => {
+    setForm((prev) => {
+      const parsed = Number(value);
+      const allocations =
+        value.trim() !== "" && Number.isSafeInteger(parsed) && parsed >= 0
+          ? resizeAllocations(prev.bundledAllocations, parsed)
+          : prev.bundledAllocations;
+      return { ...prev, bundledWalletCount: value, bundledAllocations: allocations };
+    });
+    setErrors((prev) => {
+      if (!("bundledWalletCount" in prev)) return prev;
+      const next = { ...prev };
+      delete next.bundledWalletCount;
+      return next;
+    });
+  }, []);
+
+  const setAllocationMode = useCallback(
+    (mode: AllocationMode) => {
+      setForm((prev) => ({
+        ...prev,
+        bundledAllocationMode: mode,
+        bundledAllocations: prev.bundledAllocations.map(() => ""),
+      }));
+      setErrors((prev) => clearAllocationErrors(prev));
+    },
+    [clearAllocationErrors]
+  );
 
   const goToStep = useCallback(
     (next: LaunchStep) => {
@@ -120,7 +187,15 @@ export function LaunchStudio() {
               />
             )}
             {step === 1 && (
-              <BundledWalletsStep form={form} update={update} errors={errors} />
+              <BundledWalletsStep
+                form={form}
+                update={update}
+                errors={errors}
+                updateAllocation={updateAllocation}
+                setAllocations={setAllocations}
+                setWalletCount={setWalletCount}
+                setAllocationMode={setAllocationMode}
+              />
             )}
             {step === 2 && (
               <VolumeBotStep form={form} update={update} errors={errors} />
@@ -243,9 +318,23 @@ function LaunchSummary({
           </SummarySection>
 
           <SummarySection title="Bundled wallets">
-            <SummaryRow label="Dev buy" value={`${form.devBuySol || "0"} SOL`} />
-            <SummaryRow label="Bundled buy" value={`${form.bundledBuySol || "0"} SOL`} />
+            <SummaryRow
+              label="Allocation mode"
+              value={form.bundledAllocationMode === "percent" ? "Percentage" : "Amount"}
+            />
+            <SummaryRow label="Dev buy" value={form.devBuyAmount || "0"} />
             <SummaryRow label="Bundled wallets" value={form.bundledWalletCount || "0"} />
+            {form.bundledAllocations.map((value, index) =>
+              value.trim() === "" ? null : (
+                <SummaryRow
+                  key={index}
+                  label={`Wallet ${index + 1}`}
+                  value={
+                    form.bundledAllocationMode === "percent" ? `${value}%` : value
+                  }
+                />
+              )
+            )}
             <SummaryRow label="Slippage" value={form.bundledSlippage || "—"} />
             <SummaryRow
               label="Launch type"
@@ -256,10 +345,10 @@ function LaunchSummary({
           <SummarySection title="Auto-Volume">
             <SummaryRow
               label="Allocated amount"
-              value={`${form.allocatedAmountSol || "0"} SOL`}
+              value={form.allocatedAmount || "0"}
             />
-            <SummaryRow label="Min buy" value={`${form.minBuySol || "0"} SOL`} />
-            <SummaryRow label="Max buy" value={`${form.maxBuySol || "0"} SOL`} />
+            <SummaryRow label="Min buy" value={form.minBuyAmount || "0"} />
+            <SummaryRow label="Max buy" value={form.maxBuyAmount || "0"} />
             <SummaryRow label="Slippage" value={form.volumeSlippage || "—"} />
             <SummaryRow label="Delay" value={`${form.delaySec || "0"} sec`} />
           </SummarySection>

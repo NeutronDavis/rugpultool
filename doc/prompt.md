@@ -111,3 +111,10 @@ Join your liquidity with other traders to deploy a token and split the profits a
 - from the image provi,you can see there are lots of fields in each section, ther is section 1 2 and 3
 - the first and second image is for section 1, the secon image is for section 2 and the third image is for section 3
 - first i want ypou to build the form then ill inform on what to do next
+
+number of walet to generate
+in step 2 of launch studio user will input the number of walet to generatn based on the number of the wallet inputed the user should see a field to input Amount of % or the exact SOL to be send to each wallett field 
+
+- there is another thing to update,
+- make sure the forms dosent have SOL, it is assumed that another network can be use for the creation
+- secondly the `Bundled Wallets Amount (max 24)` field should not be limited to 24 max, it should be infinity

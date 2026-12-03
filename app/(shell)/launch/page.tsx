@@ -9,7 +9,7 @@ import { authOptions } from "@/lib/auth";
 export const metadata: Metadata = {
   title: "Launch Studio — rugpulltool",
   description:
-    "Build a Solana meme coin in three steps: contract creation, bundled wallets and an auto-volume bot.",
+    "Build a meme coin in three steps: contract creation, bundled wallets and an auto-volume bot.",
 };
 
 export default async function LaunchPage() {

@@ -14,37 +14,37 @@ export function VolumeBotStep({
 }) {
   return (
     <div className="space-y-5">
-      <Field label="Allocated Amount (SOL)" error={errors.allocatedAmountSol}>
+      <Field label="Allocated Amount" error={errors.allocatedAmount}>
         <input
           type="number"
           min={0}
           step={0.01}
-          value={form.allocatedAmountSol}
-          onChange={(e) => update("allocatedAmountSol", e.target.value)}
+          value={form.allocatedAmount}
+          onChange={(e) => update("allocatedAmount", e.target.value)}
           placeholder="Allocated amount"
           className={inputCls}
         />
       </Field>
 
-      <Field label="Min Buy Amount (SOL)" error={errors.minBuySol}>
+      <Field label="Min Buy Amount" error={errors.minBuyAmount}>
         <input
           type="number"
           min={0}
           step={0.01}
-          value={form.minBuySol}
-          onChange={(e) => update("minBuySol", e.target.value)}
+          value={form.minBuyAmount}
+          onChange={(e) => update("minBuyAmount", e.target.value)}
           placeholder="Volume Min Buy"
           className={inputCls}
         />
       </Field>
 
-      <Field label="Max Buy Amount (SOL)" error={errors.maxBuySol}>
+      <Field label="Max Buy Amount" error={errors.maxBuyAmount}>
         <input
           type="number"
           min={0}
           step={0.01}
-          value={form.maxBuySol}
-          onChange={(e) => update("maxBuySol", e.target.value)}
+          value={form.maxBuyAmount}
+          onChange={(e) => update("maxBuyAmount", e.target.value)}
           placeholder="Volume Max Buy"
           className={inputCls}
         />
