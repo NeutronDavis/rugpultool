@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
+import { Sparkles } from "lucide-react";
 
 import { LaunchStudio } from "@/components/launch/LaunchStudio";
 import { Paywall } from "@/components/billing/Paywall";
@@ -26,8 +27,17 @@ export default async function LaunchPage() {
 
   return (
     <div className="space-y-6">
-      <header>
+      <header className="flex items-start justify-between gap-4">
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-base-content">Launch Studio</h1>
+        <a
+          href="https://t.me/Rugpulltooldev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-outline btn-sm shrink-0 gap-1.5"
+        >
+          <Sparkles className="h-4 w-4" />
+          Get AI Help
+        </a>
         {/* <p className="mt-1 text-xs sm:text-sm text-base-content/60 max-w-2xl">
           Three steps: shape the contract, split supply across bundled wallets, then configure the
           auto-volume bot. Review every value before anything goes on-chain.

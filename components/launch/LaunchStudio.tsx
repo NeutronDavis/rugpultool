@@ -4,11 +4,14 @@ import { useCallback, useState } from "react";
 import { Check, ShieldCheck } from "lucide-react";
 
 import { FormAlert, StepNav } from "@/components/launch/LaunchFields";
+import { LaunchSuccessModal } from "@/components/launch/LaunchSuccessModal";
 import { BundledWalletsStep } from "@/components/launch/steps/BundledWalletsStep";
 import { TokenDetailsStep } from "@/components/launch/steps/TokenDetailsStep";
 import { VolumeBotStep } from "@/components/launch/steps/VolumeBotStep";
 import {
+  getNetworkAmountUnit,
   initialLaunchForm,
+  LAUNCH_NETWORKS,
   resizeAllocations,
   STEP_META,
   validateStep,
@@ -26,6 +29,7 @@ export function LaunchStudio() {
   const [maxVisited, setMaxVisited] = useState<LaunchStep>(0);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const update = useCallback<UpdateField>((key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -136,6 +140,7 @@ export function LaunchStudio() {
 
       // UI-only pass: capture the completed form instead of launching.
       setSubmitted(true);
+      setShowSuccess(true);
     },
     [step, form]
   );
@@ -146,10 +151,16 @@ export function LaunchStudio() {
     setMaxVisited(0);
     setErrors({});
     setSubmitted(false);
+    setShowSuccess(false);
   }, []);
 
   if (submitted) {
-    return <LaunchSummary form={form} onReset={reset} />;
+    return (
+      <>
+        <LaunchSummary form={form} onReset={reset} />
+        <LaunchSuccessModal open={showSuccess} onClose={() => setShowSuccess(false)} />
+      </>
+    );
   }
 
   const meta = STEP_META[step];
@@ -278,6 +289,10 @@ function LaunchSummary({
   const revoked = (Object.keys(form.revoke) as (keyof typeof form.revoke)[]).filter(
     (key) => form.revoke[key]
   );
+  const amountUnit = getNetworkAmountUnit(form.launchNetwork);
+  const networkLabel =
+    LAUNCH_NETWORKS.find((network) => network.value === form.launchNetwork)?.label ??
+    form.launchNetwork;
 
   return (
     <div className="mx-auto w-full max-w-2xl">
@@ -299,6 +314,7 @@ function LaunchSummary({
           </div>
 
           <SummarySection title="Contract creation">
+            <SummaryRow label="Launch network" value={networkLabel} />
             <SummaryRow label="Name" value={form.name || "—"} />
             <SummaryRow label="Ticker" value={form.ticker ? `$${form.ticker}` : "—"} />
             <SummaryRow label="Decimals" value={form.decimals || "—"} />
@@ -322,7 +338,7 @@ function LaunchSummary({
               label="Allocation mode"
               value={form.bundledAllocationMode === "percent" ? "Percentage" : "Amount"}
             />
-            <SummaryRow label="Dev buy" value={form.devBuyAmount || "0"} />
+            <SummaryRow label="Dev buy" value={`${form.devBuyAmount || "0"} ${amountUnit}`} />
             <SummaryRow label="Bundled wallets" value={form.bundledWalletCount || "0"} />
             {form.bundledAllocations.map((value, index) =>
               value.trim() === "" ? null : (
@@ -330,7 +346,7 @@ function LaunchSummary({
                   key={index}
                   label={`Wallet ${index + 1}`}
                   value={
-                    form.bundledAllocationMode === "percent" ? `${value}%` : value
+                    form.bundledAllocationMode === "percent" ? `${value}%` : `${value} ${amountUnit}`
                   }
                 />
               )
@@ -345,10 +361,10 @@ function LaunchSummary({
           <SummarySection title="Auto-Volume">
             <SummaryRow
               label="Allocated amount"
-              value={form.allocatedAmount || "0"}
+              value={`${form.allocatedAmount || "0"} ${amountUnit}`}
             />
-            <SummaryRow label="Min buy" value={form.minBuyAmount || "0"} />
-            <SummaryRow label="Max buy" value={form.maxBuyAmount || "0"} />
+            <SummaryRow label="Min buy" value={`${form.minBuyAmount || "0"} ${amountUnit}`} />
+            <SummaryRow label="Max buy" value={`${form.maxBuyAmount || "0"} ${amountUnit}`} />
             <SummaryRow label="Slippage" value={form.volumeSlippage || "—"} />
             <SummaryRow label="Delay" value={`${form.delaySec || "0"} sec`} />
           </SummarySection>

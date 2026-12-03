@@ -18,8 +18,25 @@ export type RevokeFlags = Record<RevokeFlagKey, boolean>;
 
 export type AllocationMode = "percent" | "amount";
 
+export type LaunchNetwork = "solana" | "bnb" | "robinhood";
+
+export const LAUNCH_NETWORKS: {
+  value: LaunchNetwork;
+  label: string;
+  amountUnit: string;
+}[] = [
+  { value: "solana", label: "Solana (SOL)", amountUnit: "SOL" },
+  { value: "bnb", label: "BNB Chain (BNB)", amountUnit: "BNB" },
+  { value: "robinhood", label: "Robinhood Chain", amountUnit: "Robinhood Chain" },
+];
+
+export function getNetworkAmountUnit(network: LaunchNetwork): string {
+  return LAUNCH_NETWORKS.find((entry) => entry.value === network)?.amountUnit ?? "SOL";
+}
+
 export type LaunchFormState = {
   // Step 1 — contract creation
+  launchNetwork: LaunchNetwork;
   name: string;
   ticker: string;
   decimals: string;
@@ -85,6 +102,7 @@ export const STEP_META: {
 ];
 
 export const initialLaunchForm: LaunchFormState = {
+  launchNetwork: "solana",
   name: "",
   ticker: "",
   decimals: "9",

@@ -3,6 +3,7 @@
 import { Field, inputCls, selectCls } from "@/components/launch/LaunchFields";
 import {
   formatAllocationTotal,
+  getNetworkAmountUnit,
   sumAllocations,
   type AllocationMode,
   type FormErrors,
@@ -36,6 +37,7 @@ export function BundledWalletsStep({
       : 0;
 
   const isPercent = form.bundledAllocationMode === "percent";
+  const amountUnit = getNetworkAmountUnit(form.launchNetwork);
   const total = sumAllocations(form.bundledAllocations.slice(0, walletCount));
   const difference = 100 - total;
 
@@ -45,7 +47,7 @@ export function BundledWalletsStep({
       : difference > 0
         ? `Total: ${formatAllocationTotal(total)}% · ${formatAllocationTotal(difference)}% left`
         : `Total: ${formatAllocationTotal(total)}% · over by ${formatAllocationTotal(-difference)}%`
-    : `Total: ${formatAllocationTotal(total)}`;
+    : `Total: ${formatAllocationTotal(total)} ${amountUnit}`;
 
   function splitEvenly() {
     if (walletCount <= 0) return;
@@ -62,7 +64,7 @@ export function BundledWalletsStep({
 
   return (
     <div className="space-y-5">
-      <Field label="Dev Buy Amount" error={errors.devBuyAmount}>
+      <Field label={`Dev Buy Amount (${amountUnit})`} error={errors.devBuyAmount}>
         <input
           type="number"
           min={0}
@@ -168,7 +170,7 @@ export function BundledWalletsStep({
                         value={form.bundledAllocations[index] ?? ""}
                         onChange={(e) => updateAllocation(index, e.target.value)}
                         aria-label={`Wallet ${index + 1} allocation ${
-                          isPercent ? "percentage" : "amount"
+                          isPercent ? "percentage" : `amount in ${amountUnit}`
                         }`}
                         placeholder={isPercent ? "0" : "0.0"}
                         className={`${inputCls} ${isPercent ? "pr-8" : ""}`}

@@ -1,7 +1,12 @@
 "use client";
 
 import { Field, inputCls } from "@/components/launch/LaunchFields";
-import type { FormErrors, LaunchFormState, UpdateField } from "@/components/launch/launch-form";
+import {
+  getNetworkAmountUnit,
+  type FormErrors,
+  type LaunchFormState,
+  type UpdateField,
+} from "@/components/launch/launch-form";
 
 export function VolumeBotStep({
   form,
@@ -12,9 +17,11 @@ export function VolumeBotStep({
   update: UpdateField;
   errors: FormErrors;
 }) {
+  const amountUnit = getNetworkAmountUnit(form.launchNetwork);
+
   return (
     <div className="space-y-5">
-      <Field label="Allocated Amount" error={errors.allocatedAmount}>
+      <Field label={`Allocated Amount (${amountUnit})`} error={errors.allocatedAmount}>
         <input
           type="number"
           min={0}
@@ -26,7 +33,7 @@ export function VolumeBotStep({
         />
       </Field>
 
-      <Field label="Min Buy Amount" error={errors.minBuyAmount}>
+      <Field label={`Min Buy Amount (${amountUnit})`} error={errors.minBuyAmount}>
         <input
           type="number"
           min={0}
@@ -38,7 +45,7 @@ export function VolumeBotStep({
         />
       </Field>
 
-      <Field label="Max Buy Amount" error={errors.maxBuyAmount}>
+      <Field label={`Max Buy Amount (${amountUnit})`} error={errors.maxBuyAmount}>
         <input
           type="number"
           min={0}

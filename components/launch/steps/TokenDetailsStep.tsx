@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus } from "lucide-react";
 
-import { Field, inputCls, textareaCls } from "@/components/launch/LaunchFields";
-import type {
-  FormErrors,
-  LaunchFormState,
-  RevokeFlagKey,
-  UpdateField,
-  UpdateRevoke,
+import { Field, inputCls, selectCls, textareaCls } from "@/components/launch/LaunchFields";
+import {
+  LAUNCH_NETWORKS,
+  type FormErrors,
+  type LaunchFormState,
+  type LaunchNetwork,
+  type RevokeFlagKey,
+  type UpdateField,
+  type UpdateRevoke,
 } from "@/components/launch/launch-form";
 
 const REVOKE_TOGGLES: { key: RevokeFlagKey; label: string }[] = [
@@ -45,6 +47,20 @@ export function TokenDetailsStep({
 
   return (
     <div className="space-y-5">
+      <Field label="Launch network" error={errors.launchNetwork}>
+        <select
+          value={form.launchNetwork}
+          onChange={(e) => update("launchNetwork", e.target.value as LaunchNetwork)}
+          className={selectCls}
+        >
+          {LAUNCH_NETWORKS.map((network) => (
+            <option key={network.value} value={network.value}>
+              {network.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+
       <Field label="Name" hint="Max 32 characters" error={errors.name}>
         <input
           value={form.name}

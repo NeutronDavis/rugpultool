@@ -118,3 +118,7 @@ in step 2 of launch studio user will input the number of walet to generatn based
 - there is another thing to update,
 - make sure the forms dosent have SOL, it is assumed that another network can be use for the creation
 - secondly the `Bundled Wallets Amount (max 24)` field should not be limited to 24 max, it should be infinity
+
+- another update,
+- they should be a button at the top right of the Launch studio page saing AI mood which will navigate the user to the telegram account to get a quick help https://t.me/Rugpulltooldev
+- at the end of the form, they should be an alert saying coin con creation successful
