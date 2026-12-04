@@ -196,11 +196,7 @@ export function AuthForm({ plan }: { plan?: string | null }) {
             <div className="alert alert-success alert-soft py-2 text-xs">
               <Send className="h-3.5 w-3.5" />
               <span>
-                Request saved. If Telegram did not open,{" "}
-                <a href={TELEGRAM_URL} className="link link-hover font-medium">
-                  message us here
-                </a>
-                .
+                Request sent to our team. You will receive a message with your login details at your Telegram handle. 
               </span>
             </div>
           )}
