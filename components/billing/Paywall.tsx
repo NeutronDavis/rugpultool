@@ -57,7 +57,7 @@ export function Paywall({
               View packages
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/dashboard" className="btn btn-ghost w-full sm:w-auto">
+            <Link href="/#rugs" className="btn btn-ghost w-full sm:w-auto">
               Back to Rugs
             </Link>
           </div>

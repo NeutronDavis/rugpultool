@@ -8,16 +8,12 @@ const COLUMNS = [
     title: "Product",
     links: [
       { href: "/launch", label: "Launch studio" },
-      { href: "/portfolio", label: "Positions" },
-      { href: "/dashboard", label: "Risk radar" },
       { href: "/#pricing", label: "Pricing" },
     ],
   },
   {
     title: "Company",
     links: [
-      { href: "/reviews", label: "Reviews" },
-      { href: "/about", label: "Methodology" },
       { href: "/#how", label: "How it works" },
     ],
   },
@@ -44,10 +40,7 @@ export function Footer() {
               authority in your own hands.
             </p>
             <div className="mt-5 flex items-center gap-2">
-              <span className="badge badge-outline badge-sm gap-1.5 border-base-300 text-base-content/60">
-                <SolanaMark className="h-3 w-3" />
-                Solana mainnet
-              </span>
+             
               <span className="badge badge-ghost badge-sm text-base-content/40">v1.0</span>
             </div>
           </div>
@@ -91,13 +84,6 @@ export function Footer() {
         </div>
 
         <div className="mt-8 border-t border-base-300 pt-6">
-          <p className="text-[11px] leading-relaxed text-base-content/35">
-            <span className="text-base-content/55">Risk notice:</span> memecoins are highly
-            volatile and most go to zero. Nothing here is financial, investment or trading advice.
-            Figures from DexScreener, GeckoTerminal and RugCheck are third-party data and may be
-            delayed or wrong. Launching a token does not make it valuable, and creator-owned
-            liquidity can be withdrawn.
-          </p>
           <div className="mt-4 flex flex-col gap-2 text-[11px] text-base-content/30 sm:flex-row sm:items-center sm:justify-between">
             <p>© 2026 rugpulltool. Not affiliated with pump.fun, bonk.fun or Solana Labs.</p>
             <p>Verify every contract yourself.</p>

@@ -74,7 +74,7 @@ export function Pricing() {
 
                 <p className="mt-4 text-center text-sm text-base-content/50">{plan.blurb}</p>
 
-                <ul className="mt-6 divide-y divide-base-300/60">
+                {/* <ul className="mt-6 divide-y divide-base-300/60">
                   {plan.features.map((feature) => (
                     <li key={feature.label} className="flex items-center gap-3 py-2.5 text-sm">
                       <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-primary/15">
@@ -83,16 +83,16 @@ export function Pricing() {
                       <span className="text-base-content/75">{feature.label}</span>
                     </li>
                   ))}
-                </ul>
+                </ul> */}
 
-                <Link
+                {/* <Link
                   href={`/checkout?plan=${plan.code.toLowerCase()}`}
                   className={`btn btn-block mt-6 ${
                     plan.highlight ? "btn-primary" : "btn-outline"
                   }`}
                 >
                   Get {plan.name}
-                </Link>
+                </Link> */}
               </div>
             </div>
           ))}
@@ -100,7 +100,6 @@ export function Pricing() {
 
         <p className="mt-5 text-center text-xs text-base-content/30">
           Prices are quoted in SOL from the live rate and locked for 20 minutes at checkout.
-          You&apos;ll sign in before paying. Network fees are separate.
         </p>
       </div>
     </section>

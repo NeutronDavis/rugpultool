@@ -13,7 +13,7 @@ export function Navbar() {
 
   // Launch and Positions are the paid surface, so they stay hidden until sign-in.
   const links = [
-    { href: "/dashboard", label: "Rugs" },
+    { href: "/#rugs", label: "Rugs" },
     { href: "/reviews", label: "Reviews" },
     { href: "/#pricing", label: "Pricing" },
     ...(authed

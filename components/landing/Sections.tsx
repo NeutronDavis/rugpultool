@@ -164,11 +164,11 @@ export function StackSection() {
 /* ------------------------------------------------------------------ */
 
 const STEPS = [
-  { title: "Launch token", copy: "Launch a meme coin and send it to a new wallet" },
-  { title: "Distribute supply to multiple wallets", copy: "Send supply to multiple wallets to avoid single point of failure" },
-  { title: "Boost coin to get buyers", copy: "Launch a meme coin and send it to a new wallet" },
-  { title: "Consolidate supply to one wallet", copy: "The mint keypair and wallet sign the same transaction. Nothing is batched behind your back." },
-  { title: "Dump the coin", copy: "DexScreener and RugCheck pick it up on their next index. Links appear on the result screen." },
+  { title: "Launch token", copy: "" },
+  { title: "Distribute supply to multiple wallets", copy: "" },
+  { title: "Boost coin to get buyers", copy: "" },
+  { title: "Consolidate supply to one wallet", copy: "" },
+  { title: "Dump the coin", copy: "" },
 ];
 
 export function HowItWorks() {
@@ -177,7 +177,7 @@ export function HowItWorks() {
       <SectionHead
         eyebrow="How it works"
         title="Your Token Launch, Step by Step"
-        copy="Five steps, one transaction, no intermediate custody of funds."
+        copy="5 steps to use rugpulltool."
       />
 
       <div className="mt-8 sm:mt-10 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
@@ -194,18 +194,6 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
-
-        <div className="mockup-code border border-base-300 bg-black/60 text-xs sm:text-[13px] max-w-full overflow-x-auto shadow-lg">
-          <pre data-prefix="$"><code className="text-base-content/50">rugpull launch --venue pump</code></pre>
-          <pre data-prefix=">" className="text-success"><code>wallet connected        4xK2…9fQ</code></pre>
-          <pre data-prefix=">" className="text-success"><code>image pinned            ipfs://bafy…7m2</code></pre>
-          <pre data-prefix=">" className="text-success"><code>metadata pinned         ipfs://bafy…c41</code></pre>
-          <pre data-prefix=">" className="text-warning"><code>mint authority          creator-held</code></pre>
-          <pre data-prefix=">" className="text-warning"><code>freeze authority        creator-held</code></pre>
-          <pre data-prefix=">" className="text-warning"><code>lp token                creator-owned</code></pre>
-          <pre data-prefix=">" className="text-warning"><code>awaiting signature…</code></pre>
-          <pre data-prefix="$" className="text-primary"><code>live — dexscreener.com/solana/…</code></pre>
-        </div>
       </div>
     </section>
   );
@@ -226,6 +214,16 @@ export function Collaboration() {
         title="Collaborate with other traders"
         copy="Join your liquidity with other traders to deploy a token with our AI bot and automatically split the profits amongst each other equally without subscription (minimum entry liquidity is $300)"
       />
+      <p className="mt-3 max-w-2xl">
+        <a
+          href="https://t.me/Rugpulltooldev"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link link-primary text-sm font-medium"
+        >
+          Collaborate on Telegram
+        </a>
+      </p>
     </section>
   );
 }
@@ -369,48 +367,17 @@ export function ClosingCta() {
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-transparent to-transparent" />
         <div className="relative px-4 py-10 text-center sm:px-12 sm:py-20">
           <div className="mx-auto flex max-w-xl flex-col items-center">
-            <span className="badge badge-outline badge-sm gap-1.5 border-primary/40 text-primary">
-              <SolanaMark className="h-3 w-3" />
-              Solana mainnet
-            </span>
             <h2 className="mt-5 text-2xl sm:text-4xl font-semibold tracking-tight text-balance-tight">
-              Ready to launch something that can be pulled?
+              Ready for your first launch?
             </h2>
-            <p className="mt-3 text-sm sm:text-base leading-relaxed text-base-content/55">
-              Connect a wallet, describe the coin, sign once. The rest is creator-owned and
-              controlled.
-            </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row w-full sm:w-auto">
-              <Link href="/launch" className="btn btn-primary w-full sm:w-auto">
-                Open launch studio
+              <Link href="/login" className="btn btn-primary w-full sm:w-auto">
+                Get access
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/dashboard" className="btn btn-outline w-full sm:w-auto">
-                View the radar
+              <Link href="https://t.me/Rugpulltooldev" target="_blank" className="btn btn-outline w-full sm:w-auto">
+                join our community
               </Link>
-            </div>
-            <p className="mt-5 text-[13px] text-base-content/45">
-              Want a done-with-you launch?{" "}
-              <a
-                href="https://t.me/Rugpulltooldev"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link link-primary font-medium"
-              >
-                Message us on Telegram
-              </a>
-              .
-            </p>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-2 text-xs text-base-content/35">
-              <span className="flex items-center gap-1.5">
-                <Lock className="h-3 w-3" /> No custody
-              </span>
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-3 w-3" /> Creator-held authorities
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Layers className="h-3 w-3" /> Immutable metadata
-              </span>
             </div>
           </div>
         </div>

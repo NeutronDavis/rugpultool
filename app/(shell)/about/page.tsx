@@ -16,7 +16,7 @@ export default function AboutPage() {
       {/* Back button */}
       <div>
         <Link
-          href="/dashboard"
+          href="/#rugs"
           className="btn btn-ghost btn-xs gap-1.5 border border-base-300 text-base-content/70"
         >
           <ArrowLeft className="w-3.5 h-3.5" />

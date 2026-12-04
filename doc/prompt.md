@@ -148,3 +148,7 @@ Consolidate supply to one wallet and dump
 - include a Collaboration section under the How it works section
 - Collaborate with other traders
 `Join your liquidity with other traders to deploy a token with our AI bot and automatically split the profits amongst each other equally without subscription (minimum entry liquidity is $300)`
+
+- in the `Collaboration` section, include a link taht will make the uger ee touch ind on the teleggroup, for collaboration using the telegram link 
+- remove the /token page and the /dashboard page 
+- the `Recently Rugpulled Tokens` section at the landing page. When the user cliks on the coin, it should open a new tab to the coin's page on dexscreener or solscan depending on the network

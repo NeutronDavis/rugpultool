@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { ExternalLink, Loader2 } from "lucide-react";
 
 import { CoinLogo } from "@/components/CoinLogo";
 import { formatUsd, timeAgo } from "@/lib/utils";
@@ -61,36 +60,46 @@ export function RecentlyRuggedTokens() {
             </p>
           ) : (
             <ul className="divide-y divide-base-300">
-              {tokens.map((token) => (
-                <li key={token.mint}>
-                  <Link
-                    href={`/token/${token.mint}`}
-                    className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-base-200/60 sm:px-4"
-                  >
-                    <CoinLogo
-                      src={token.icon}
-                      symbol={token.symbol}
-                      name={token.name}
-                      size="sm"
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <span className="truncate text-base font-medium">{token.name}</span>
-                        <span className="font-mono text-xs text-base-content/40">
-                          ${token.symbol}
+              {tokens.map((token) => {
+                const externalUrl =
+                  token.pairUrl || `https://solscan.io/token/${token.mint}`;
+                return (
+                  <li key={token.mint}>
+                    <a
+                      href={externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-base-200/60 sm:px-4"
+                    >
+                      <CoinLogo
+                        src={token.icon}
+                        symbol={token.symbol}
+                        name={token.name}
+                        size="sm"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <span className="truncate text-base font-medium">{token.name}</span>
+                          <span className="font-mono text-xs text-base-content/40">
+                            ${token.symbol}
+                          </span>
+                        </span>
+                        <span className="mt-0.5 block text-xs text-base-content/40">
+                          {token.pairCreatedAt ? `${timeAgo(token.pairCreatedAt)} · ` : ""}
+                          {formatUsd(token.liquidityUsd)} liquidity
                         </span>
                       </span>
-                      <span className="mt-0.5 block text-xs text-base-content/40">
-                        {token.pairCreatedAt ? `${timeAgo(token.pairCreatedAt)} · ` : ""}
-                        {formatUsd(token.liquidityUsd)} liquidity
+                      <span className="badge badge-error badge-soft badge-sm shrink-0">
+                        Rugged
                       </span>
-                    </span>
-                    <span className="badge badge-error badge-soft badge-sm shrink-0">
-                      Rugged
-                    </span>
-                  </Link>
-                </li>
-              ))}
+                      <ExternalLink
+                        className="h-3.5 w-3.5 shrink-0 text-base-content/30"
+                        aria-hidden
+                      />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
