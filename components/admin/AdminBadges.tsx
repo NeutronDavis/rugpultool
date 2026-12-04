@@ -71,4 +71,8 @@ export const ACTION_LABEL: Record<string, string> = {
   ACCOUNT_DISABLED: "Account disabled",
   ACCOUNT_ENABLED: "Account enabled",
   ACCOUNT_DELETED: "Account deleted",
+  WALLET_CREDITED: "Wallet credited",
+  REVIEW_CREATED: "Review created",
+  REVIEW_UPDATED: "Review updated",
+  REVIEW_DELETED: "Review deleted",
 };

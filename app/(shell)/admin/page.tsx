@@ -253,6 +253,9 @@ export default async function AdminPage({
           <span className="badge badge-outline border-base-300">
             {counts.payments} confirmed payments
           </span>
+          <Link href="/admin/reviews" className="btn btn-outline btn-sm">
+            Manage reviews
+          </Link>
         </div>
       </div>
 

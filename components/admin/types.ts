@@ -52,8 +52,7 @@ export type AdminUserDetail = {
   payments: AdminPaymentRow[];
 };
 
-export type AdminAuditRow = {
-  id: string;
+export type AdminAuditRow = {  id: string;
   adminEmail: string;
   targetEmail: string;
   action: string;
@@ -73,4 +72,18 @@ export type AdminReferralRow = {
   contactHint: string | null;
   createdAt: string;
   createdAtLabel: string;
+};
+
+export type AdminReviewRow = {
+  id: string;
+  authorName: string;
+  handle: string | null;
+  plan: AdminPlan | null;
+  rating: number;
+  title: string | null;
+  body: string;
+  featured: boolean;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
 };

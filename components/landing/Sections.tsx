@@ -216,7 +216,7 @@ export function Collaboration() {
       />
       <p className="mt-3 max-w-2xl">
         <a
-          href="https://t.me/Rugpulltooldev"
+          href="https://t.me/joinRugpull"
           target="_blank"
           rel="noopener noreferrer"
           className="link link-primary text-sm font-medium"
@@ -375,7 +375,7 @@ export function ClosingCta() {
                 Get access
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="https://t.me/Rugpulltooldev" target="_blank" className="btn btn-outline w-full sm:w-auto">
+              <Link href="https://t.me/rugpulltool1" target="_blank" className="btn btn-outline w-full sm:w-auto">
                 join our community
               </Link>
             </div>

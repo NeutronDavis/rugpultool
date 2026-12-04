@@ -28,6 +28,9 @@ enum AdminAction {
   ACCOUNT_ENABLED
   ACCOUNT_DELETED
   WALLET_CREDITED
+  REVIEW_CREATED
+  REVIEW_UPDATED
+  REVIEW_DELETED
 }
 
 enum PaymentStatus {
@@ -187,6 +190,7 @@ model Review {
   featured   Boolean  @default(false)
   published  Boolean  @default(true)
   createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
@@ -204,6 +208,7 @@ model AdminAudit {
   adminEmail    String      @db.VarChar(191)
   targetUserId  String?
   targetEmail   String      @db.VarChar(191)
+  reviewId      String?     @db.VarChar(191)
   action        AdminAction
   fromPlan      Plan?
   toPlan        Plan?
@@ -218,6 +223,7 @@ model AdminAudit {
   @@index([createdAt])
   @@index([targetUserId])
   @@index([adminId])
+  @@index([reviewId])
   @@map("admin_audit")
 }
 

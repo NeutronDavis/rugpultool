@@ -152,3 +152,4 @@ Consolidate supply to one wallet and dump
 - in the `Collaboration` section, include a link taht will make the uger ee touch ind on the teleggroup, for collaboration using the telegram link 
 - remove the /token page and the /dashboard page 
 - the `Recently Rugpulled Tokens` section at the landing page. When the user cliks on the coin, it should open a new tab to the coin's page on dexscreener or solscan depending on the network
+- i want the admin to be ablreviewanage the re before it gets publishedviews. they should be a page for the admin to manage the reviews i.e create, update, delete reviews

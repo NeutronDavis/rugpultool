@@ -17,15 +17,15 @@ const COLUMNS = [
       { href: "/#how", label: "How it works" },
     ],
   },
-  {
-    title: "Data",
-    links: [
-      { href: "https://dexscreener.com", label: "DexScreener", external: true },
-      { href: "https://rugcheck.xyz", label: "RugCheck", external: true },
-      { href: "https://www.geckoterminal.com", label: "GeckoTerminal", external: true },
-      { href: "https://solscan.io", label: "Solscan", external: true },
-    ],
-  },
+  // {
+  //   title: "Data",
+  //   links: [
+  //     { href: "https://dexscreener.com", label: "DexScreener", external: true },
+  //     { href: "https://rugcheck.xyz", label: "RugCheck", external: true },
+  //     { href: "https://www.geckoterminal.com", label: "GeckoTerminal", external: true },
+  //     { href: "https://solscan.io", label: "Solscan", external: true },
+  //   ],
+  // },
 ];
 
 export function Footer() {
